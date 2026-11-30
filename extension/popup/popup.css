@@ -300,8 +300,7 @@ img { display: block; object-fit: contain; }
   font-weight: 650;
 }
 .status-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: #8eb2ff; box-shadow: 0 0 9px #8eb2ff60; }
-.status-pill.online .status-dot, .engine-info.ready .status-dot { background: var(--mint); box-shadow: 0 0 9px #4cdb9f50; }
-.engine-info.unavailable .status-dot { background: #ffc38c; box-shadow: none; }
+.status-pill.online .status-dot { background: var(--mint); box-shadow: 0 0 9px #4cdb9f50; }
 
 .connection-body { position: relative; margin: -4px 17px 0; padding-bottom: 17px; }
 .profile-picker {
@@ -332,9 +331,9 @@ img { display: block; object-fit: contain; }
 #selectedProtocol { overflow: hidden; color: #bbcffe; font: 550 11px var(--mono); text-overflow: ellipsis; white-space: nowrap; }
 #pingSelectedButton { flex: none; }
 .info-row { min-height: 40px; border-top: 1px solid #2a3953; color: #b5c3de; font-size: 11px; }
-.engine-info, .engine-actions { display: flex; min-width: 0; align-items: center; gap: 7px; }
+.engine-info { display: flex; min-width: 0; align-items: center; gap: 7px; }
 .engine-info strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 570; }
-.engine-actions { flex: none; }
+#showLogsButton { flex: none; }
 .empty-hint { min-height: 62px; padding: 12px; color: var(--muted); text-align: center; }
 .privacy-note { display: flex; align-items: center; gap: 5px; margin-top: 6px; color: var(--muted); font-size: 10.5px; }
 .privacy-note .ui-icon { --icon-size: 13px; }
@@ -469,7 +468,6 @@ html[dir='rtl'] .paste-button { direction: rtl; }
   .tab-panel { padding-inline: 11px; }
   .connect-panel { padding: 0; }
   .connection-body { margin-inline: 11px; }
-  .engine-actions { gap: 2px; }
   .list-item { gap: 4px; padding-inline: 5px; }
   .row-button { padding-inline: 4px; }
 }

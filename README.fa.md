@@ -2,9 +2,15 @@
 
 **مدیریت اتصال Xray در Google Chrome با رابط فارسی و انگلیسی، برای Windows و macOS**
 
-نسخه افزونه و بسته: **0.7.9** — رابط فضایی
+نسخه افزونه و بسته: **0.7.10** — رابط فضایی
 
 🛒 [فروشگاه وب کروم](https://chromewebstore.google.com/detail/lifddnekhjaikimaajejkdbhfnifpcoo?utm_source=item-share-cb) · 🚀 [دریافت نسخه‌ها](https://github.com/pesarakloo/xray-for-chrome/releases) · 🐞 [گزارش مشکل](https://github.com/pesarakloo/xray-for-chrome/issues) · 🌐 [وب‌سایت آنی‌سافت](https://anisoft.ir) · 📢 [کانال تلگرام](https://t.me/xray_chrome) · [English](https://github.com/pesarakloo/xray-for-chrome/blob/main/README.md)
+
+## تغییرات نسخه 0.7.10
+
+- نمایش پرچم کنار کانفیگ انتخاب‌شده در صفحهٔ اتصال، در صورت وجود نشان کشور در نام کانفیگ.
+- رفع مشکل دکمهٔ چسباندن کانفیگ و اشتراک با درخواست دسترسی اختیاری کلیپ‌بورد هنگام استفاده.
+- نمایش شمارهٔ نسخهٔ هستهٔ ایکس‌ری کنار دکمهٔ گزارش خطا.
 
 ## تغییرات نسخه 0.7.9
 
@@ -265,6 +271,7 @@ Hysteria2 از TLS روی QUIC استفاده می‌کند. افزونه می�
 | `storage` | ذخیره کانفیگ‌ها، اشتراک‌ها و وضعیت محلی |
 | `privacy` | درخواست محدودسازی WebRTC غیرپراکسی هنگام اتصال |
 | دسترسی اختیاری HTTPS | دریافت اشتراک در صورت نیاز Chrome به دسترسی برای دامنهٔ همان لینک |
+| `clipboardRead` (اختیاری) | خواندن متن فقط هنگام زدن دکمهٔ چسباندن برای لینک کانفیگ یا اشتراک |
 
 هسته روی `127.0.0.1` گوش می‌دهد. آدرس‌های loopback و نام‌های محلیِ مستثناشده از پراکسی عبور نمی‌کنند. اگر هسته متوقف شود، افزونه پراکسی خودش را پاک می‌کند و Chrome به تنظیمات قبلی مرورگر برمی‌گردد.
 
@@ -334,7 +341,7 @@ npm run check
 
 ## انتشار Chrome Web Store
 
-پس از قرارگرفتن بسته‌های همراه در `downloads/`، فایل `xray-for-chrome-v0.7.9-chrome-web-store.zip` را در همان آیتم استور بارگذاری کنید.
+پس از قرارگرفتن بسته‌های همراه در `downloads/`، فایل `xray-for-chrome-v0.7.10-chrome-web-store.zip` را در همان آیتم استور بارگذاری کنید.
 
 GitHub Actions تست‌ها را اجرا می‌کند و هر دو ZIP را از یک کامیت می‌سازد. برای انتشار بسته‌ها پس از پاس‌شدن تست‌ها، تگ عددی هم‌نسخه با منیفست یا کامیت `Publish release <version>` را روی شاخهٔ اصلی ثبت کنید. برای ساخت محلی از کامیت نسخه، `npm run release -- --output /path/to/store.zip --github-output /path/to/github.zip` را اجرا کنید.
 

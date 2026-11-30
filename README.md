@@ -2,9 +2,15 @@
 
 **Manage Xray connections in Google Chrome with an English and Persian interface, for Windows and macOS**
 
-Extension and package version: **0.7.9** — orbital interface
+Extension and package version: **0.7.10** — orbital interface
 
 🛒 [Chrome Web Store](https://chromewebstore.google.com/detail/lifddnekhjaikimaajejkdbhfnifpcoo?utm_source=item-share-cb) · 🚀 [Releases](https://github.com/pesarakloo/xray-for-chrome/releases) · 🐞 [Report an issue](https://github.com/pesarakloo/xray-for-chrome/issues) · 🌐 [Anisoft website](https://anisoft.ir) · 📢 [Telegram channel](https://t.me/xray_chrome) ·  [Persian](https://github.com/pesarakloo/xray-for-chrome/blob/main/README.fa.md)
+
+## What's new in 0.7.10
+
+- Show the selected profile’s country flag on Connect when its name contains a supported country marker.
+- Fix both Paste buttons by requesting optional clipboard read access on click.
+- Show only the installed Xray core version beside Report error.
 
 ## What's new in 0.7.9
 
@@ -265,6 +271,7 @@ This package's code has no mechanism for sending usage statistics to the develop
 | `storage` | Storing profiles, subscriptions and local state |
 | `privacy` | Requesting a restriction on non-proxied WebRTC while connected |
 | Optional HTTPS access | Fetching a subscription when Chrome requires access to that link's domain |
+| Optional `clipboardRead` | Reading text when you click Paste in a profile or subscription field |
 
 The core listens on `127.0.0.1`. Loopback addresses and locally excluded names bypass the proxy. If the core stops, the extension clears its proxy and Chrome returns to the underlying browser proxy settings.
 
@@ -333,7 +340,7 @@ This project uses [XTLS/Xray-core](https://github.com/XTLS/Xray-core) to run the
 
 ## Chrome Web Store publishing
 
-Upload `xray-for-chrome-v0.7.9-chrome-web-store.zip` to the existing Store item after the companion packages are available in `downloads/`.
+Upload `xray-for-chrome-v0.7.10-chrome-web-store.zip` to the existing Store item after the companion packages are available in `downloads/`.
 
 GitHub Actions verifies the tests and builds both packages. Push a numeric tag matching the manifest version or a main-branch commit titled `Publish release <version>` to publish the packages after the checks pass. For a local build from a release commit, run `npm run release -- --output /path/to/store.zip --github-output /path/to/github.zip`.
 

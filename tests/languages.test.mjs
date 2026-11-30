@@ -51,5 +51,7 @@ test('release manifest keeps optional site access, local code and no Incognito',
   assert.equal(manifest.incognito, 'not_allowed');
   assert.equal(manifest.host_permissions, undefined);
   assert.deepEqual(manifest.optional_host_permissions, ['https://*/*']);
+  assert.equal(manifest.permissions.includes('clipboardRead'), false);
+  assert.ok(manifest.optional_permissions.includes('clipboardRead'));
   assert.equal(manifest.content_security_policy.extension_pages, "script-src 'self'; object-src 'none'; base-uri 'none'");
 });

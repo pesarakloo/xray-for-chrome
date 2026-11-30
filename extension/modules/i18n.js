@@ -334,6 +334,10 @@ export const english = {
   "کد منبع، نسخه‌ها و پشتیبانی": "Source code, releases and support",
   "صفحهٔ رسمی افزونه": "Official extension listing",
   "لغو": "Cancel",
+  "نسخهٔ ایکس‌ری": "Xray Version",
+  "نسخهٔ ایکس‌ری در دسترس نیست.": "Xray version unavailable.",
+  "Xray نصب نیست": "Xray is not installed.",
+  "برای چسباندن، دسترسی خواندن کلیپ‌بورد را در Chrome تأیید کنید.": "Allow Chrome clipboard access to use Paste.",
   "کلیپ‌بورد خالی است.": "The clipboard is empty.",
   "برای چسباندن در فیلد از Ctrl+V یا ⌘V استفاده کنید.": "Press Ctrl+V or ⌘V to paste into this field."
 };

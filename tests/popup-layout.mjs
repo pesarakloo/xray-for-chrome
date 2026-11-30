@@ -107,13 +107,39 @@ test("Chrome toolbar popup keeps its size and fits the tabs in both languages", 
     assert.deepEqual(await popup.evaluate(() => ({ width: innerWidth, height: innerHeight })), initial);
 
     const narrow = await browser.newPage();
+    await browser.defaultBrowserContext().overridePermissions(extensionOrigin, ["clipboard-read", "clipboard-write"]);
+    await narrow.evaluateOnNewDocument(() => {
+      // Model the browser's permission choice and the native host's version response.
+      const request = chrome.permissions.request.bind(chrome.permissions);
+      chrome.permissions.request = (details) => {
+        if (details.permissions?.length === 1 && details.permissions[0] === "clipboardRead") {
+          window.clipboardRequests = (window.clipboardRequests || 0) + 1;
+          return Promise.resolve(Boolean(window.allowPaste));
+        }
+        return request(details);
+      };
+      const send = chrome.runtime.sendMessage.bind(chrome.runtime);
+      chrome.runtime.sendMessage = (message, callback) => {
+        if (message.action === "nativeStatus") {
+          queueMicrotask(() => callback({
+            ok: true,
+            data: { version: "Xray 26.11.9 (Xray, Penetrates Everything.) build (go1.26 linux/amd64)" },
+          }));
+          return;
+        }
+        return send(message, callback);
+      };
+    });
     await narrow.setViewport({ width: 320, height: 410, deviceScaleFactor: 1.5 });
     await narrow.goto(popupUrl);
     await narrow.waitForFunction(() => document.documentElement.lang === "fa");
+    await narrow.waitForFunction(() => document.querySelector("#engineVersion").textContent === "26.11.9");
+    assert.equal(await narrow.$eval(".engine-info", (line) => line.innerText.trim().replace(/\s+/g, " ")), "نسخهٔ ایکس‌ری 26.11.9");
     await checkTabs(narrow);
     await checkGuideScroll(narrow);
     await narrow.$eval("#languageButton", (button) => button.click());
     await narrow.waitForFunction(() => document.documentElement.lang === "en");
+    assert.equal(await narrow.$eval(".engine-info", (line) => line.innerText.trim().replace(/\s+/g, " ")), "Xray Version 26.11.9");
     await checkTabs(narrow);
 
     await narrow.evaluate(() => chrome.storage.session.set({
@@ -127,6 +153,41 @@ test("Chrome toolbar popup keeps its size and fits the tabs in both languages", 
     await narrow.waitForSelector("#tab-import:not([hidden])");
     assert.equal(await narrow.$eval("#subscriptionUrl", (field) => field.value), "https://sub.example/sub");
     assert.equal(await narrow.$eval("#subscriptionName", (field) => field.value), "Test subscription");
+
+    await narrow.bringToFront();
+    const subscriptionLink = "https://sub.example/pasted";
+    const pasteSub = '[data-paste-field="subscriptionUrl"]';
+    await narrow.evaluate((text) => navigator.clipboard.writeText(text), subscriptionLink);
+    await narrow.click(pasteSub);
+    await narrow.waitForFunction((selector) => window.clipboardRequests === 1 && !document.querySelector(selector).disabled, {}, pasteSub);
+    assert.equal(await narrow.$eval("#subscriptionUrl", (field) => field.value), "https://sub.example/sub");
+
+    await narrow.evaluate(() => { window.allowPaste = true; });
+    await narrow.click(pasteSub);
+    await narrow.waitForFunction((text) => document.querySelector("#subscriptionUrl").value === text, {}, subscriptionLink);
+
+    const configs = [
+      "vless://11111111-1111-4111-8111-111111111111@de.example:443?security=tls#DE%20Test",
+      "vless://22222222-2222-4222-8222-222222222222@fr.example:443?security=tls#%F0%9F%87%AB%F0%9F%87%B7%20Test",
+      "vless://33333333-3333-4333-8333-333333333333@other.example:443?security=tls#Unmarked",
+    ].join("\n");
+    await narrow.evaluate((text) => navigator.clipboard.writeText(text), configs);
+    await narrow.click('[data-paste-field="manualLinks"]');
+    await narrow.waitForFunction((text) => document.querySelector("#manualLinks").value === text, {}, configs);
+    await narrow.click("#importButton");
+
+    await narrow.waitForSelector("#profilePicker:not(.hidden)");
+    const options = await narrow.$eval("#profileSelect", (select) => [...select.options].map((option) => option.value));
+    assert.equal(options.length, 3);
+    for (const [index, code] of [[0, "de"], [1, "fr"]]) {
+      await narrow.select("#profileSelect", options[index]);
+      await narrow.waitForFunction((country) => {
+        const flag = document.querySelector("#selectedProfileEmblem .profile-flag");
+        return flag?.src.endsWith("/" + country + ".svg") && flag.naturalWidth > 0;
+      }, {}, code);
+    }
+    await narrow.select("#profileSelect", options[2]);
+    await narrow.waitForSelector("#selectedProfileEmblem .icon-server", { visible: true });
   } finally {
     await browser.close();
   }

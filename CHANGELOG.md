@@ -1,3 +1,9 @@
+# 0.7.10 — 2026-11-30
+
+- Show the selected profile’s country flag on Connect when its name contains a supported country marker.
+- Fix both Paste buttons by requesting optional clipboard read access on click.
+- Show only the installed Xray core version beside Report error.
+
 # 0.7.9 — 2026-11-30
 
 - Restored the step-by-step setup guide with the install source and operating system selected before the full instructions.

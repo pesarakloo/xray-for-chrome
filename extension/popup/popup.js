@@ -283,6 +283,7 @@ function renderConnection() {
   $("#heroTitle").textContent = connected ? t("اتصال برقرار است") : hasProfiles ? t("آماده اتصال") : t("اولین کانفیگ را اضافه کنید");
   $("#selectedProfileName").textContent = profile?.name || "—";
   $("#selectedProfileName").title = profile?.name || "";
+  $("#selectedProfileEmblem").replaceChildren(profileFlag(profile?.name) || createIcon("server"));
   $("#selectedProtocol").textContent = profile ? profileDetails(profile) : "";
   $("#profilePicker").classList.toggle("hidden", !hasProfiles);
   $("#selectedDetails").classList.toggle("hidden", !hasProfiles);
@@ -298,6 +299,7 @@ function renderConnection() {
 }
 
 async function checkEngine() {
+  const output = $("#engineVersion");
   try {
     const status = await send("nativeStatus");
     if (status.connection) {
@@ -305,18 +307,13 @@ async function checkEngine() {
       renderConnection();
       paintSelection();
     }
-    const description = status.version || (status.running ? t("Xray در حال اجرا") : t("Xray آماده"));
-    $("#engineStatus").textContent = description.split("\n")[0];
-    $("#engineStatus").title = description;
-    $(".engine-info").classList.add("ready");
-    $(".engine-info").classList.remove("unavailable");
-    $("#engineHelpButton").classList.add("hidden");
+    const description = String(status.version || "").trim();
+    const version = description.match(/^(?:Xray\s+)?v?(\d+\.\d+\.\d+(?:-[\w.-]+)?(?:\+[\w.-]+)?)(?=\s|$)/i)?.[1];
+    output.textContent = version || "—";
+    output.title = version ? "" : (description ? localizeError(description) : t("نسخهٔ ایکس‌ری در دسترس نیست."));
   } catch (error) {
-    $("#engineStatus").textContent = t("برنامه همراه در دسترس نیست");
-    $("#engineStatus").title = localizeError(error.message);
-    $(".engine-info").classList.remove("ready");
-    $(".engine-info").classList.add("unavailable");
-    $("#engineHelpButton").classList.remove("hidden");
+    output.textContent = "—";
+    output.title = localizeError(error.message);
   }
 }
 
@@ -439,7 +436,6 @@ function paintSelection() {
 
 $("#profileSelect").addEventListener("change", () => { renderLatencies(); renderConnection(); });
 $("#emptyConnectButton").addEventListener("click", () => { activateTab("import"); $("#manualLinks").focus(); });
-$("#engineHelpButton").addEventListener("click", () => activateTab("guide"));
 
 function renderRouting() {
   const routing = state.routing || { enabled: false, domains: [] };
@@ -577,14 +573,21 @@ $("#addSubscriptionButton").addEventListener("click", async (event) => {
 for (const button of document.querySelectorAll("[data-paste-field]")) {
   button.addEventListener("click", async () => {
     const field = document.getElementById(button.dataset.pasteField);
+    button.disabled = true;
+    field.focus({ preventScroll: true });
     try {
+      const granted = await chrome.permissions.request({ permissions: ["clipboardRead"] });
+      if (!granted) return toast(t("برای چسباندن، دسترسی خواندن کلیپ‌بورد را در Chrome تأیید کنید."));
+      field.focus({ preventScroll: true });
       const text = (await navigator.clipboard.readText()).trim();
       if (!text) return toast(t("کلیپ‌بورد خالی است."));
       if (field instanceof HTMLTextAreaElement) field.setRangeText(text, field.selectionStart, field.selectionEnd, "end");
       else field.value = text;
     } catch {
       toast(t("برای چسباندن در فیلد از Ctrl+V یا ⌘V استفاده کنید."));
-    } finally { field.focus(); }
+    } finally {
+      button.disabled = false;
+    }
   });
 }
 

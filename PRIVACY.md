@@ -2,7 +2,7 @@
 
 [فارسی](PRIVACY.fa.md)
 
-Version 0.7.9 · Updated: 2026-11-30
+Version 0.7.10 · Updated: 2026-11-30
 
 ## Purpose and scope
 
@@ -28,7 +28,7 @@ This version contains no advertising, behavioral analytics or automatic upload o
 
 ## Permissions
 
-The alarms permission checks the status of an active connection locally. The proxy permission applies and clears Chrome proxy settings; nativeMessaging communicates with the companion; storage holds local data and language; privacy requests a restriction on non-proxied WebRTC while connected. Optional HTTPS access is requested only for the subscription domain. Subscription content is parsed as configuration data; downloaded JavaScript is not executed.
+The alarms permission checks the status of an active connection locally. The proxy permission applies and clears Chrome proxy settings; nativeMessaging communicates with the companion; storage holds local data and language; privacy requests a restriction on non-proxied WebRTC while connected. Optional HTTPS access is requested only for the subscription domain. The optional clipboard permission is requested when you click Paste. The extension reads clipboard text only on that action and places it in the selected link field. The text is processed when you choose Add. Subscription content is parsed as configuration data; downloaded JavaScript is not executed.
 
 ## Retention and deletion
 

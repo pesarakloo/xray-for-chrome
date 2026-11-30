@@ -46,7 +46,7 @@
       </div>
       <div class="connection-body">
         <label class="profile-picker hidden" id="profilePicker" for="profileSelect">
-          <span class="profile-emblem"><span aria-hidden="true" class="ui-icon icon-server"></span></span>
+          <span class="profile-emblem" id="selectedProfileEmblem" aria-hidden="true"><span class="ui-icon icon-server"></span></span>
           <span class="selected-name">
             <span data-i18n="کانفیگ انتخابی">کانفیگ انتخابی</span>
             <strong dir="auto" id="selectedProfileName" aria-hidden="true"></strong>
@@ -64,13 +64,10 @@
         <p class="empty-hint" id="connectionHint" data-i18n="با لینک کانفیگ یا سابسکریپشن شروع کنید.">با لینک کانفیگ یا سابسکریپشن شروع کنید.</p>
         <div class="info-row">
           <div class="engine-info">
-            <span class="status-dot" aria-hidden="true"></span>
-            <strong id="engineStatus"><span data-i18n="در حال بررسی…">در حال بررسی…</span></strong>
+            <span data-i18n="نسخهٔ ایکس‌ری">نسخهٔ ایکس‌ری</span>
+            <strong dir="ltr" id="engineVersion">—</strong>
           </div>
-          <div class="engine-actions">
-            <button class="text-button hidden" id="engineHelpButton" type="button"><span data-i18n="راهنمای نصب">راهنمای نصب</span></button>
-            <button aria-controls="logsBox" aria-expanded="false" class="text-button" id="showLogsButton" type="button"><span data-i18n="گزارش خطا">گزارش خطا</span></button>
-          </div>
+          <button aria-controls="logsBox" aria-expanded="false" class="text-button" id="showLogsButton" type="button"><span data-i18n="گزارش خطا">گزارش خطا</span></button>
         </div>
         <pre class="logs hidden" id="logsBox" dir="ltr"></pre>
         <p class="privacy-note hidden" id="connectionPrivacy">
