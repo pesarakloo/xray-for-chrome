@@ -91,7 +91,12 @@ while (( ${#pending} )); do
     elif ! /bin/kill -0 "${workers[$token]}" 2>/dev/null; then
       wait "${workers[$token]}" 2>/dev/null || true
       unset "workers[$token]"
-      emit_message "{\"ok\":true,\"type\":\"result\",\"id\":\"$token\",\"status\":\"error\",\"error\":\"اجرای تست TCP ناموفق بود؛ منابع سیستم را بررسی کنید.\"}"
+      # The worker can publish its result between the first check and exit.
+      if [[ -f "$TMP_DIR/$token.result" ]]; then
+        emit_message "$(<"$TMP_DIR/$token.result")"
+      else
+        emit_message "{\"ok\":true,\"type\":\"result\",\"id\":\"$token\",\"status\":\"error\",\"error\":\"اجرای تست TCP ناموفق بود؛ منابع سیستم را بررسی کنید.\"}"
+      fi
     else
       remaining+=("$token")
     fi

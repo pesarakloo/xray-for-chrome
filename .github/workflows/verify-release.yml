@@ -13,6 +13,8 @@ permissions:
 jobs:
   package:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.build.outputs.version }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,6 +41,7 @@ jobs:
             --output "$output/xray-for-chrome-v$version-chrome-web-store.zip" \
             --github-output "$output/xray-for-chrome-v$version-github.zip"
           (cd "$output" && sha256sum ./*.zip > SHA256SUMS.txt)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "path=$output" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
@@ -64,7 +67,10 @@ jobs:
         run: .\tests\windows-launcher.Tests.ps1
 
   release:
-    if: github.event_name == 'push' && github.ref_type == 'tag'
+    if: >-
+      github.event_name == 'push' &&
+      (github.ref_type == 'tag' ||
+       (github.ref_name == 'main' && startsWith(github.event.head_commit.message, 'Publish release ')))
     needs: [package, macos, windows]
     runs-on: ubuntu-latest
     permissions:
@@ -77,6 +83,20 @@ jobs:
       - name: Publish the packages on the matching GitHub tag
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ needs.package.outputs.version }}
+          RELEASE_REQUEST: ${{ github.event.head_commit.message }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "v$GITHUB_REF_NAME" --generate-notes release-packages/*
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            options=(--verify-tag)
+          else
+            read -r title <<< "$RELEASE_REQUEST"
+            [[ "$title" == "Publish release $RELEASE_VERSION" ]]
+            tag_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_VERSION" --jq .object.sha 2>/dev/null || true)
+            if [[ -n "$tag_sha" && "$tag_sha" != "$GITHUB_SHA" ]]; then
+              echo "Tag $RELEASE_VERSION already points to another commit." >&2
+              exit 1
+            fi
+            options=(--target "$GITHUB_SHA")
+          fi
+          gh release create "$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" "${options[@]}" \
+            --title "v$RELEASE_VERSION" --generate-notes release-packages/*

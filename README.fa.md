@@ -326,7 +326,7 @@ npm run check
 
 پس از قرارگرفتن بسته‌های همراه در `downloads/`، فایل `xray-for-chrome-v0.7.6-chrome-web-store.zip` را در همان آیتم استور بارگذاری کنید.
 
-GitHub Actions تست‌ها را اجرا می‌کند و هر دو ZIP را از یک کامیت می‌سازد. تگ عددی هم‌نسخه با منیفست، بعد از پاس‌شدن بررسی‌ها، بسته‌ها را در GitHub Release منتشر می‌کند. برای ساخت محلی از کامیت نسخه، `npm run release -- --output /path/to/store.zip --github-output /path/to/github.zip` را اجرا کنید.
+GitHub Actions تست‌ها را اجرا می‌کند و هر دو ZIP را از یک کامیت می‌سازد. برای انتشار بسته‌ها پس از پاس‌شدن تست‌ها، تگ عددی هم‌نسخه با منیفست یا کامیت `Publish release <version>` را روی شاخهٔ اصلی ثبت کنید. برای ساخت محلی از کامیت نسخه، `npm run release -- --output /path/to/store.zip --github-output /path/to/github.zip` را اجرا کنید.
 
 ## ساخت بسته‌های برنامه مکمل
 

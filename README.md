@@ -325,7 +325,7 @@ This project uses [XTLS/Xray-core](https://github.com/XTLS/Xray-core) to run the
 
 Upload `xray-for-chrome-v0.7.6-chrome-web-store.zip` to the existing Store item after the companion packages are available in `downloads/`.
 
-GitHub Actions verifies the tests and builds both packages. A numeric tag matching the manifest version publishes the packages after the checks pass. For a local build from a release commit, run `npm run release -- --output /path/to/store.zip --github-output /path/to/github.zip`.
+GitHub Actions verifies the tests and builds both packages. Push a numeric tag matching the manifest version or a main-branch commit titled `Publish release <version>` to publish the packages after the checks pass. For a local build from a release commit, run `npm run release -- --output /path/to/store.zip --github-output /path/to/github.zip`.
 
 ## Building the companion packages
 
