@@ -11,7 +11,8 @@ async function checkTabs(page) {
     await page.$eval('.tab[data-tab="' + name + '"]', (tab) => tab.click());
     const layout = await page.evaluate(() => {
       const header = document.querySelector(".app-header").getBoundingClientRect();
-      const shell = document.querySelector(".app-shell").getBoundingClientRect();
+      const shellElement = document.querySelector(".app-shell");
+      const shell = shellElement.getBoundingClientRect();
       const active = document.querySelector(".tab-panel.active");
       const panel = active.getBoundingClientRect();
       return {
@@ -26,7 +27,7 @@ async function checkTabs(page) {
         shellHeight: shell.height,
         viewportWidth: innerWidth,
         viewportHeight: innerHeight,
-        background: getComputedStyle(shell).backgroundImage,
+        background: getComputedStyle(shellElement).backgroundImage,
       };
     });
     assert.equal(layout.tab, "tab-" + name);
