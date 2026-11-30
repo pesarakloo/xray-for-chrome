@@ -2,9 +2,13 @@
 
 **مدیریت اتصال Xray در Google Chrome با رابط فارسی و انگلیسی، برای Windows و macOS**
 
-نسخه افزونه و بسته: **0.7.7** — رابط فضایی
+نسخه افزونه و بسته: **0.7.8** — رابط فضایی
 
 🛒 [فروشگاه وب کروم](https://chromewebstore.google.com/detail/lifddnekhjaikimaajejkdbhfnifpcoo?utm_source=item-share-cb) · 🚀 [دریافت نسخه‌ها](https://github.com/pesarakloo/xray-for-chrome/releases) · 🐞 [گزارش مشکل](https://github.com/pesarakloo/xray-for-chrome/issues) · 🌐 [وب‌سایت آنی‌سافت](https://anisoft.ir) · 📢 [کانال تلگرام](https://t.me/xray_chrome) · [English](https://github.com/pesarakloo/xray-for-chrome/blob/main/README.md)
+
+## تغییرات نسخه 0.7.8
+
+- اندازهٔ پایدار پنجره در نوار ابزار Chrome و اسکرول جداگانه برای محتوای تب فعال.
 
 ## تغییرات نسخه 0.7.7
 
@@ -324,7 +328,7 @@ npm run check
 
 ## انتشار Chrome Web Store
 
-پس از قرارگرفتن بسته‌های همراه در `downloads/`، فایل `xray-for-chrome-v0.7.7-chrome-web-store.zip` را در همان آیتم استور بارگذاری کنید.
+پس از قرارگرفتن بسته‌های همراه در `downloads/`، فایل `xray-for-chrome-v0.7.8-chrome-web-store.zip` را در همان آیتم استور بارگذاری کنید.
 
 GitHub Actions تست‌ها را اجرا می‌کند و هر دو ZIP را از یک کامیت می‌سازد. برای انتشار بسته‌ها پس از پاس‌شدن تست‌ها، تگ عددی هم‌نسخه با منیفست یا کامیت `Publish release <version>` را روی شاخهٔ اصلی ثبت کنید. برای ساخت محلی از کامیت نسخه، `npm run release -- --output /path/to/store.zip --github-output /path/to/github.zip` را اجرا کنید.
 

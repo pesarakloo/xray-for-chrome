@@ -49,6 +49,17 @@ jobs:
           path: ${{ steps.build.outputs.path }}
           if-no-files-found: error
 
+  popup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock puppeteer@24.37.5
+      - name: Check the toolbar popup and narrow layouts
+        run: xvfb-run --auto-servernum --server-args="-screen 0 1280x960x24" node --test tests/popup-layout.mjs
+
   macos:
     runs-on: macos-latest
     steps:
@@ -71,7 +82,7 @@ jobs:
       github.event_name == 'push' &&
       (github.ref_type == 'tag' ||
        (github.ref_name == 'main' && startsWith(github.event.head_commit.message, 'Publish release ')))
-    needs: [package, macos, windows]
+    needs: [package, popup, macos, windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write

@@ -1,3 +1,7 @@
+# 0.7.8 — 2026-11-30
+
+- Fixed toolbar popup sizing and kept navigation visible while scrolling through tab content in English or Persian.
+
 # 0.7.7 — 2026-11-30
 
 - Redesigned Connect, Add, Manage, Split tunneling, Setup, About and Privacy, with the original logo and top navigation.

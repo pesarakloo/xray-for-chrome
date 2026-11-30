@@ -9,13 +9,11 @@ Uses the Python standard library only.
 """
 from pathlib import Path
 import hashlib
-import json
 import stat
 import zipfile
 
 root = Path(__file__).resolve().parents[1]
-package = json.loads((root / 'package.json').read_text(encoding='utf-8'))
-version = package['version']
+version = (root / 'native-hosts/companion-package-version.txt').read_text(encoding='ascii').strip()
 core_version_file = root / 'native-hosts/xray-core-version.txt'
 core_version = core_version_file.read_text(encoding='ascii').strip()
 release = root / 'downloads'

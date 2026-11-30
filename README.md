@@ -2,9 +2,13 @@
 
 **Manage Xray connections in Google Chrome with an English and Persian interface, for Windows and macOS**
 
-Extension and package version: **0.7.7** — orbital interface
+Extension and package version: **0.7.8** — orbital interface
 
 🛒 [Chrome Web Store](https://chromewebstore.google.com/detail/lifddnekhjaikimaajejkdbhfnifpcoo?utm_source=item-share-cb) · 🚀 [Releases](https://github.com/pesarakloo/xray-for-chrome/releases) · 🐞 [Report an issue](https://github.com/pesarakloo/xray-for-chrome/issues) · 🌐 [Anisoft website](https://anisoft.ir) · 📢 [Telegram channel](https://t.me/xray_chrome) ·  [Persian](https://github.com/pesarakloo/xray-for-chrome/blob/main/README.fa.md)
+
+## What's new in 0.7.8
+
+- Fixed the Chrome toolbar popup sizing so every tab uses a stable window, with scrolling inside the active panel.
 
 ## What's new in 0.7.7
 
@@ -323,7 +327,7 @@ This project uses [XTLS/Xray-core](https://github.com/XTLS/Xray-core) to run the
 
 ## Chrome Web Store publishing
 
-Upload `xray-for-chrome-v0.7.7-chrome-web-store.zip` to the existing Store item after the companion packages are available in `downloads/`.
+Upload `xray-for-chrome-v0.7.8-chrome-web-store.zip` to the existing Store item after the companion packages are available in `downloads/`.
 
 GitHub Actions verifies the tests and builds both packages. Push a numeric tag matching the manifest version or a main-branch commit titled `Publish release <version>` to publish the packages after the checks pass. For a local build from a release commit, run `npm run release -- --output /path/to/store.zip --github-output /path/to/github.zip`.
 

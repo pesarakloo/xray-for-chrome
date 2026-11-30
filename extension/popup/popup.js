@@ -79,8 +79,8 @@ function activateTab(name) {
     const selected = panel.id === `tab-${name}`;
     panel.classList.toggle("active", selected);
     panel.hidden = !selected;
+    if (selected) panel.scrollTop = 0;
   });
-  window.scrollTo?.(0, 0);
 }
 
 function showEmptyList(list, title, description) {
