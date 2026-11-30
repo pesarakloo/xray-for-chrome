@@ -69,12 +69,11 @@ test("Chrome toolbar popup keeps its size and fits the tabs in both languages", 
     args: ["--no-sandbox", "--disable-dev-shm-usage", "--window-size=1280,900"],
   });
   try {
-    const workerTarget = await browser.waitForTarget(
-      (target) => target.type() === "service_worker" && target.url().endsWith("/service-worker.js"),
-    );
-    const popupUrl = new URL("popup/popup.html", workerTarget.url()).href;
-    const worker = await workerTarget.worker();
-    await worker.evaluate(() => chrome.action.openPopup());
+    const extensionOrigin = "chrome-extension://kcefgbldpcaoicjpdcmilahhlcbcflpj";
+    const popupUrl = extensionOrigin + "/popup/popup.html";
+    const controller = await browser.newPage();
+    await controller.goto(extensionOrigin + "/privacy.html");
+    await controller.evaluate(() => chrome.action.openPopup());
     const popupTarget = await browser.waitForTarget(
       (target) => target.type() === "page" && target.url() === popupUrl,
     );
