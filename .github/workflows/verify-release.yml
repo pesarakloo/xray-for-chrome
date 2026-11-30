@@ -86,17 +86,17 @@ jobs:
           RELEASE_VERSION: ${{ needs.package.outputs.version }}
           RELEASE_REQUEST: ${{ github.event.head_commit.message }}
         run: |
-          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
-            options=(--verify-tag)
-          else
+          if [[ "$GITHUB_REF_TYPE" != tag ]]; then
             read -r title <<< "$RELEASE_REQUEST"
             [[ "$title" == "Publish release $RELEASE_VERSION" ]]
-            tag_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_VERSION" --jq .object.sha 2>/dev/null || true)
-            if [[ -n "$tag_sha" && "$tag_sha" != "$GITHUB_SHA" ]]; then
+            if ! tag_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_VERSION" --jq .object.sha 2>/dev/null); then
+              tag_sha=$(gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+                --raw-field "ref=refs/tags/$RELEASE_VERSION" --raw-field "sha=$GITHUB_SHA" --jq .object.sha)
+            fi
+            if [[ "$tag_sha" != "$GITHUB_SHA" ]]; then
               echo "Tag $RELEASE_VERSION already points to another commit." >&2
               exit 1
             fi
-            options=(--target "$GITHUB_SHA")
           fi
-          gh release create "$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" "${options[@]}" \
+          gh release create "$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "v$RELEASE_VERSION" --generate-notes release-packages/*
