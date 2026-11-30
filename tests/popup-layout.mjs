@@ -41,6 +41,32 @@ async function checkTabs(page) {
   }
 }
 
+async function checkConnectDirection(page, direction) {
+  const layout = await page.evaluate(() => {
+    const rect = (selector) => document.querySelector(selector).getBoundingClientRect();
+    const details = [
+      { action: rect("#pingSelectedButton"), value: rect("#selectedProtocol") },
+      { action: rect("#showLogsButton"), value: rect(".engine-info") },
+    ];
+    const name = document.querySelector("#selectedProfileName");
+    return {
+      direction: document.documentElement.dir,
+      groups: details.map(({ action, value }) => ({ action: action.x, value: value.x })),
+      label: rect(".selected-name > span").toJSON(),
+      name: name.getBoundingClientRect().toJSON(),
+      nameDirection: getComputedStyle(name).direction,
+      nameText: name.textContent,
+    };
+  });
+  assert.equal(layout.direction, direction);
+  const rtl = direction === "rtl";
+  for (const { action, value } of layout.groups) assert.ok(rtl ? action > value : action < value, JSON.stringify(layout.groups));
+  assert.equal(layout.nameText, "DE Test");
+  assert.equal(layout.nameDirection, "ltr");
+  const edge = rtl ? "right" : "left";
+  assert.ok(Math.abs(layout.name[edge] - layout.label[edge]) <= 1);
+}
+
 async function checkGuideScroll(page) {
   await page.$eval('.tab[data-tab="guide"]', (tab) => tab.click());
   for (const method of ["store", "github"]) {
@@ -188,6 +214,12 @@ test("Chrome toolbar popup keeps its size and fits the tabs in both languages", 
     }
     await narrow.select("#profileSelect", options[2]);
     await narrow.waitForSelector("#selectedProfileEmblem .icon-server", { visible: true });
+
+    await narrow.select("#profileSelect", options[0]);
+    await checkConnectDirection(narrow, "ltr");
+    await narrow.$eval("#languageButton", (button) => button.click());
+    await narrow.waitForFunction(() => document.documentElement.dir === "rtl");
+    await checkConnectDirection(narrow, "rtl");
   } finally {
     await browser.close();
   }

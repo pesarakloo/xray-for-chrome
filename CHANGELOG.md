@@ -1,3 +1,8 @@
+# 0.7.11 — 2026-11-30
+
+- Place Ping test and Report error at the reading start in each language, with protocol details and the Xray core version opposite.
+- Align profile names with their labels and flags while preserving their original text direction.
+
 # 0.7.10 — 2026-11-30
 
 - Show the selected profile’s country flag on Connect when its name contains a supported country marker.
