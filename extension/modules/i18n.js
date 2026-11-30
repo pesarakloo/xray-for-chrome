@@ -309,7 +309,41 @@ export const english = {
   "حداکثر ۲۰۰ سایت وارد کنید.": "Enter no more than 200 sites.",
   "تنظیم تفکیک ترافیک معتبر نیست.": "Invalid split tunneling settings.",
   "شناسه افزونه در دسترس نیست؛ راهنما را از داخل افزونه نصب‌شده باز کنید.": "Extension ID unavailable. Open this guide inside the installed extension.",
-  "اگر هم‌اکنون متصل هستید، ابتدا در تب اتصال، قطع اتصال را بزنید.": "If you are currently connected, click Disconnect in the Connect tab first."
+  "اگر هم‌اکنون متصل هستید، ابتدا در تب اتصال، قطع اتصال را بزنید.": "If you are currently connected, click Disconnect in the Connect tab first.",
+  "آموزش": "Setup",
+  "کانفیگ انتخابی": "Selected profile",
+  "چسباندن لینک کانفیگ": "Paste profile link",
+  "چسباندن": "Paste",
+  "افزودن اشتراک": "Add subscription",
+  "لینک مستقیم HTTPS ارائه‌دهنده": "Your provider's direct HTTPS link",
+  "چسباندن لینک اشتراک": "Paste subscription link",
+  "نام اشتراک (اختیاری)": "Subscription name (optional)",
+  "دریافت و افزودن اشتراک": "Fetch and add subscription",
+  "اشتراک‌ها": "Subscriptions",
+  "اتصال مستقیم": "Direct connection",
+  "برای دامنه‌ها و زیردامنه‌های این فهرست": "For domains and subdomains in this list",
+  "دامنه‌ها": "Domains",
+  "راهنمای تفکیک ترافیک": "About split tunneling",
+  "برای اتصال، برنامهٔ مکمل را روی دستگاه نصب کنید.": "Install the companion app on this device to connect.",
+  "دریافت فایل نصب": "Download the installer",
+  "فایل ZIP را دانلود و استخراج کنید.": "Download and extract the ZIP file.",
+  "نصب برنامه مکمل": "Install the companion app",
+  "دستور زیر را در پوشهٔ استخراج‌شده اجرا کنید.": "Run the command below in the extracted folder.",
+  "مراحل کامل نصب": "Full installation steps",
+  "توسعه‌دهنده": "Developer",
+  "کد منبع، نسخه‌ها و پشتیبانی": "Source code, releases and support",
+  "صفحهٔ رسمی افزونه": "Official extension listing",
+  "دسترسی به دامنهٔ اشتراک": "Subscription domain access",
+  "برای دریافت این اشتراک، دسترسی به دامنهٔ آن را تأیید کنید.": "Allow access to the subscription domain to retrieve it.",
+  "برای دریافت این اشتراک، دسترسی به دامنهٔ زیر را در کروم تأیید کنید.": "Allow access to this domain in Chrome to retrieve your subscription.",
+  "ادامه در تب اشتراک": "Continue in subscription tab",
+  "لغو": "Cancel",
+  "پس از تأیید کروم، دریافت اشتراک در همین صفحه ادامه پیدا می‌کند.": "Once you allow access in Chrome, the subscription will be fetched here.",
+  "تأیید دسترسی و دریافت اشتراک": "Allow access and fetch subscription",
+  "دسترسی تأیید نشد. برای دریافت اشتراک می‌توانید دوباره تلاش کنید.": "Access was declined. You can try again to fetch the subscription.",
+  "درخواست منقضی شده است. لینک اشتراک را دوباره در افزونه وارد کنید.": "This request expired. Enter your subscription link in the extension again.",
+  "کلیپ‌بورد خالی است.": "The clipboard is empty.",
+  "برای چسباندن در فیلد از Ctrl+V یا ⌘V استفاده کنید.": "Press Ctrl+V or ⌘V to paste into this field."
 };
 let language = "en";
 export const getLanguage = () => language;
@@ -342,7 +376,7 @@ export function applyTranslations(root = document) {
   }
   const button = root.querySelector("#languageButton");
   if (button) {
-    button.textContent = language === "fa" ? "English" : "فارسی";
+    button.textContent = language === "fa" ? "EN" : "فارسی";
     button.lang = language === "fa" ? "en" : "fa";
     button.setAttribute("aria-label", language === "fa" ? "Switch to English" : "تغییر زبان به فارسی");
     button.title = button.getAttribute("aria-label");

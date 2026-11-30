@@ -76,6 +76,7 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: xray-release-packages
@@ -98,5 +99,9 @@ jobs:
               exit 1
             fi
           fi
+          notes=(--generate-notes)
+          if [[ -f "docs/releases/$RELEASE_VERSION.md" ]]; then
+            notes=(--notes-file "docs/releases/$RELEASE_VERSION.md")
+          fi
           gh release create "$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "v$RELEASE_VERSION" --generate-notes release-packages/*
+            --title "v$RELEASE_VERSION" "${notes[@]}" release-packages/*

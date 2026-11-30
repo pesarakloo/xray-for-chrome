@@ -1,297 +1,212 @@
-<!DOCTYPE html>
-
-<html dir="rtl" lang="fa">
+<!doctype html>
+<html lang="en" dir="ltr">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>Xray for Chrome</title>
-<link href="popup.css" rel="stylesheet"/>
-<link href="guide.css" rel="stylesheet"/>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Xray for Chrome</title>
+  <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="guide.css">
 </head>
 <body>
 <main class="app-shell">
-<div class="app-header">
-<header class="topbar">
-<div class="brand">
-<span class="brand-mark">
-<img alt="" height="44" src="../assets/ui/brand.webp" width="44"/>
-</span>
-<div>
-<h1>Xray for Chrome</h1>
-<p>
-<span data-i18n="فقط ترافیک مرورگر">فقط ترافیک مرورگر</span>
-</p>
-</div>
-</div>
-<div class="header-actions">
-<button aria-label="Switch to English" class="language-button" id="languageButton" lang="en" type="button">English</button>
-<div class="status-pill offline" id="statusPill">
-<span class="status-dot">
-</span>
-<span id="statusText">
-<span data-i18n="قطع">قطع</span>
-</span>
-</div>
-</div>
-</header>
-<nav aria-label="بخش‌های افزونه" class="tabs" data-i18n-aria-label="بخش‌های افزونه">
-<button class="tab active" data-tab="connect">
-<span aria-hidden="true" class="ui-icon icon-bolt">
-</span>
-<span data-i18n="اتصال">اتصال</span>
-</button>
-<button class="tab" data-tab="import">
-<span aria-hidden="true" class="ui-icon icon-plus">
-</span>
-<span data-i18n="افزودن">افزودن</span>
-</button>
-<button class="tab" data-tab="manage">
-<span aria-hidden="true" class="ui-icon icon-list">
-</span>
-<span data-i18n="مدیریت">مدیریت</span>
-</button>
-<button class="tab" data-tab="routing">
-<span aria-hidden="true" class="ui-icon icon-world">
-</span>
-<span data-i18n="تفکیک ترافیک">تفکیک ترافیک</span>
-</button>
-<button class="tab" data-tab="guide">
-<span aria-hidden="true" class="ui-icon icon-book">
-</span>
-<span data-i18n="آموزش اتصال">آموزش اتصال</span>
-</button>
-<button class="tab" data-tab="about">
-<span aria-hidden="true" class="ui-icon icon-info-circle">
-</span>
-<span data-i18n="درباره ما">درباره ما</span>
-</button>
-</nav>
-</div>
-<section class="tab-panel active" id="tab-connect">
-<div class="hero-card">
-<div aria-hidden="true" class="shield">
-<img alt="" height="165" src="../assets/ui/shield.webp" width="220"/>
-</div>
-<h2 id="heroTitle">
-<span data-i18n="آماده اتصال">آماده اتصال</span>
-</h2>
-<p id="heroSubtitle">
-<span data-i18n="یک کانفیگ انتخاب کنید">یک کانفیگ انتخاب کنید</span>
-</p>
-<label class="field-label" for="profileSelect">
-<span data-i18n="انتخاب کانفیگ">انتخاب کانفیگ</span>
-</label>
-<select class="select" id="profileSelect">
-</select>
-<div class="selected-latency">
-<span>
-<span>
-<span data-i18n="پینگ">پینگ</span>
-</span> <span class="ping-badge" id="selectedPing">—</span>
-</span>
-<button class="text-button" id="pingSelectedButton" type="button">
-<span data-i18n="تست پینگ">تست پینگ</span>
-</button>
-</div>
-<p class="latency-note">
-<span data-i18n="زمان پاسخ اینترنت از مسیر همین کانفیگ">زمان پاسخ اینترنت از مسیر همین کانفیگ</span>
-</p>
-<button class="primary-button" id="connectButton">
-<span data-i18n="اتصال">اتصال</span>
-</button>
-<button class="primary-button hidden" id="emptyConnectButton" type="button">
-<span aria-hidden="true" class="ui-icon icon-plus">
-</span>
-<span data-i18n="افزودن اولین کانفیگ">افزودن اولین کانفیگ</span>
-</button>
-<p class="privacy-note">
-<span aria-hidden="true" class="ui-icon icon-info-circle">
-</span>
-<span data-i18n="WebRTC غیرپراکسی هنگام اتصال محدود می‌شود.">WebRTC غیرپراکسی هنگام اتصال محدود می‌شود.</span>
-</p>
-</div>
-<div class="info-row">
-<div>
-<span class="muted">
-<span data-i18n="موتور">موتور</span>
-</span>
-<strong id="engineStatus">
-<span data-i18n="در حال بررسی…">در حال بررسی…</span>
-</strong>
-</div>
-<div class="engine-actions">
-<button class="text-button hidden" id="engineHelpButton" type="button">
-<span data-i18n="راهنمای نصب">راهنمای نصب</span>
-</button>
-<button aria-controls="logsBox" aria-expanded="false" class="text-button" id="showLogsButton">
-<span data-i18n="گزارش خطا">گزارش خطا</span>
-</button>
-</div>
-</div>
-<pre class="logs hidden" id="logsBox">
-</pre>
-
-</section>
-<section class="tab-panel" id="tab-import">
-<div class="section-card">
-<div class="section-title">
-<span class="section-icon">
-<span aria-hidden="true" class="ui-icon icon-plus">
-</span>
-</span>
-<div>
-<h2>
-<span data-i18n="افزودن کانفیگ">افزودن کانفیگ</span>
-</h2>
-<p>
-<span data-i18n="یک یا چند لینک، هر کدام در یک خط">یک یا چند لینک، هر کدام در یک خط</span>
-</p>
-</div>
-</div>
-<label class="field-label" for="manualLinks">
-<span data-i18n="لینک کانفیگ‌ها">لینک کانفیگ‌ها</span>
-</label>
-<textarea aria-label="لینک‌های کانفیگ، هر کدام در یک خط" data-i18n-aria-label="لینک‌های کانفیگ، هر کدام در یک خط" dir="ltr" id="manualLinks" placeholder="vless://...
-vmess://...
-ss://...
-trojan://..." rows="4">
-</textarea>
-<button class="secondary-button" id="importButton">
-<span aria-hidden="true" class="ui-icon icon-link">
-</span>
-<span data-i18n="افزودن لینک‌ها">افزودن لینک‌ها</span>
-</button>
-</div>
-<div class="section-card">
-<div class="section-title">
-<span class="section-icon">
-<span aria-hidden="true" class="ui-icon icon-refresh">
-</span>
-</span>
-<div>
-<h2>
-<span data-i18n="افزودن سابسکریپشن">افزودن سابسکریپشن</span>
-</h2>
-<p>
-<span data-i18n="فهرست سرورها خودکار دریافت می‌شود">فهرست سرورها خودکار دریافت می‌شود</span>
-</p>
-</div>
-</div>
-<label class="field-label" for="subscriptionName">
-<span data-i18n="نام اشتراک">نام اشتراک</span> <span class="optional">
-<span data-i18n="(اختیاری)">(اختیاری)</span>
-</span>
-</label>
-<input aria-label="نام سابسکریپشن" data-i18n-aria-label="نام سابسکریپشن" data-i18n-placeholder="نام دلخواه" id="subscriptionName" maxlength="80" placeholder="نام دلخواه" type="text"/>
-<label class="field-label" for="subscriptionUrl">
-<span data-i18n="لینک سابسکریپشن">لینک سابسکریپشن</span>
-</label>
-<input aria-label="نشانی سابسکریپشن" data-i18n-aria-label="نشانی سابسکریپشن" dir="ltr" id="subscriptionUrl" placeholder="https://example.com/sub" type="url"/>
-<p class="input-hint" data-i18n="برای دریافت اشتراک، دسترسی به دامنه همین لینک را تأیید کنید.">برای دریافت اشتراک، دسترسی به دامنه همین لینک را تأیید کنید.</p>
-<button class="secondary-button" id="addSubscriptionButton">
-<span aria-hidden="true" class="ui-icon icon-download">
-</span>
-<span data-i18n="دریافت و افزودن">دریافت و افزودن</span>
-</button>
-</div>
-</section>
-<section class="tab-panel" id="tab-manage">
-<div class="section-card management-card">
-<div class="list-heading">
-<div class="heading-label">
-<h2 data-i18n="پروفایل‌های شما">پروفایل‌های شما</h2>
-<span class="counter" id="profileCount">۰</span>
-</div>
-<div class="heading-actions">
-<button class="text-button" data-i18n="تست همه" id="pingAllButton" type="button">تست همه</button>
-<button aria-label="افزودن کانفیگ" class="square-button" data-i18n-aria-label="افزودن کانفیگ" data-open-import="manualLinks" type="button">
-<span aria-hidden="true" class="ui-icon icon-plus">
-</span>
-</button>
-</div>
-</div>
-<p class="section-subtitle" data-i18n="مدیریت، تست و انتخاب کانفیگ‌ها">مدیریت، تست و انتخاب کانفیگ‌ها</p>
-<p aria-atomic="true" aria-live="polite" class="ping-progress hidden" id="pingProgress" role="status">
-</p>
-<div class="item-list empty-list" id="profileList">
-</div>
-</div>
-<div class="section-card management-card">
-<div class="list-heading">
-<div class="heading-label">
-<h2 data-i18n="سابسکریپشن‌ها">سابسکریپشن‌ها</h2>
-<span class="counter" id="subscriptionCount">۰</span>
-</div>
-<button aria-label="افزودن سابسکریپشن" class="square-button" data-i18n-aria-label="افزودن سابسکریپشن" data-open-import="subscriptionUrl" type="button">
-<span aria-hidden="true" class="ui-icon icon-link">
-</span>
-</button>
-</div>
-<div class="item-list empty-list" id="subscriptionList">
-</div>
-</div>
-</section>
-<section class="tab-panel" id="tab-routing">
-<form class="section-card traffic-card" id="routingForm">
-<div class="section-title">
-<span class="section-icon">
-<span aria-hidden="true" class="ui-icon icon-world">
-</span>
-</span>
-<div>
-<h2  data-i18n="تفکیک ترافیک">تفکیک ترافیک</h2>
-<p  data-i18n="انتخاب سایت‌هایی که مستقیم باز می‌شوند">انتخاب سایت‌هایی که مستقیم باز می‌شوند</p>
-</div>
-</div>
-<label class="routing-toggle" for="routingEnabled">
-<input type="checkbox" id="routingEnabled"/>
-<span  data-i18n="سایت‌های زیر بدون VPN باز شوند">سایت‌های زیر بدون VPN باز شوند</span>
-</label>
-<label class="field-label" for="routingDomains" data-i18n="آدرس سایت‌ها، هر کدام در یک خط">آدرس سایت‌ها، هر کدام در یک خط</label>
-<textarea id="routingDomains" dir="ltr" rows="3" maxlength="60000" placeholder="example.com&#10;https://example.org" spellcheck="false" autocomplete="off" aria-describedby="routingHint">
-</textarea>
-<p id="routingHint" class="input-hint" data-i18n="دامنه و زیردامنه‌های آن مستقیم باز می‌شوند؛ مسیر و پورت لینک نادیده گرفته می‌شود. حداکثر ۲۰۰ سایت.">دامنه و زیردامنه‌های آن مستقیم باز می‌شوند؛ مسیر و پورت لینک نادیده گرفته می‌شود. حداکثر ۲۰۰ سایت.</p>
-<p class="input-hint" data-i18n="سایت‌های خارج از فهرست از اتصال انتخاب‌شده استفاده می‌کنند. منابع یک صفحه روی دامنه‌های دیگر فقط با افزودن آن دامنه‌ها مستقیم می‌شوند.">سایت‌های خارج از فهرست از اتصال انتخاب‌شده استفاده می‌کنند. منابع یک صفحه روی دامنه‌های دیگر فقط با افزودن آن دامنه‌ها مستقیم می‌شوند.</p>
-<button type="submit" id="saveRoutingButton" class="secondary-button">
-<span  data-i18n="ذخیره تنظیمات">ذخیره تنظیمات</span>
-</button>
-<p id="routingStatus" class="routing-status" role="status" aria-live="polite">
-</p>
-</form>
-</section>
-<section class="tab-panel guide-panel" id="tab-guide">
-<div class="section-card guide-intro">
-<div class="guide-hero">
-<div class="guide-intro-copy">
-<h2  data-i18n="راهنمای اتصال، قدم‌به‌قدم">راهنمای اتصال، قدم‌به‌قدم</h2>
-<p  data-i18n="اول روش نصب، سپس سیستم‌عامل خود را انتخاب کنید. فقط مراحل همان مسیر نمایش داده می‌شود.">اول روش نصب، سپس سیستم‌عامل خود را انتخاب کنید. فقط مراحل همان مسیر نمایش داده می‌شود.</p>
-</div>
-<img alt="" class="setup-art" src="../assets/ui/setup-laptop.webp" width="145" height="128"/>
-</div>
-<p class="guide-note" data-i18n="برای اتصال، برنامه مکمل و کانفیگ یا اشتراک معتبر لازم است. برنامه مکمل را یک‌بار روی دستگاه نصب کنید.">برای اتصال، برنامه مکمل و کانفیگ یا اشتراک معتبر لازم است. برنامه مکمل را یک‌بار روی دستگاه نصب کنید.</p>
-</div>
+  <div class="app-header">
+    <header class="topbar">
+      <div class="brand">
+        <img alt="" height="34" src="../assets/icon-128.png" width="34">
+        <h1 dir="ltr">Xray for Chrome</h1>
+      </div>
+      <button aria-label="تغییر زبان به فارسی" class="language-button" id="languageButton" lang="fa" type="button">فارسی</button>
+    </header>
+    <nav aria-label="بخش‌های افزونه" class="tabs" data-i18n-aria-label="بخش‌های افزونه">
+      <button class="tab active" data-tab="connect" type="button"><span aria-hidden="true" class="ui-icon icon-bolt"></span><span data-i18n="اتصال">اتصال</span></button>
+      <button class="tab" data-tab="import" type="button"><span aria-hidden="true" class="ui-icon icon-plus"></span><span data-i18n="افزودن">افزودن</span></button>
+      <button class="tab" data-tab="manage" type="button"><span aria-hidden="true" class="ui-icon icon-list"></span><span data-i18n="مدیریت">مدیریت</span></button>
+      <button class="tab" data-tab="routing" type="button"><span aria-hidden="true" class="ui-icon icon-world"></span><span data-i18n="تفکیک ترافیک">تفکیک ترافیک</span></button>
+      <button class="tab" data-tab="guide" type="button"><span aria-hidden="true" class="ui-icon icon-book"></span><span data-i18n="آموزش">آموزش</span></button>
+      <button class="tab" data-tab="about" type="button"><span aria-hidden="true" class="ui-icon icon-info-circle"></span><span data-i18n="درباره ما">درباره ما</span></button>
+    </nav>
+  </div>
+  <section class="tab-panel active connect-panel" id="tab-connect">
+    <div class="hero-card">
+      <div class="orbit-scene">
+        <span class="orbit-track" aria-hidden="true"></span>
+        <button class="connect-button hidden" id="connectButton" type="button">
+          <span aria-hidden="true" class="ui-icon icon-power"></span>
+          <span id="connectButtonLabel" data-i18n="اتصال">اتصال</span>
+        </button>
+        <button class="connect-button empty-connect" id="emptyConnectButton" type="button">
+          <span aria-hidden="true" class="ui-icon icon-plus"></span>
+          <span data-i18n="افزودن کانفیگ">افزودن کانفیگ</span>
+        </button>
+        <div class="status-pill" id="statusPill" role="status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="heroTitle" data-i18n="آماده اتصال">آماده اتصال</span>
+        </div>
+      </div>
+      <div class="connection-body">
+        <label class="profile-picker hidden" id="profilePicker" for="profileSelect">
+          <span class="profile-emblem"><span aria-hidden="true" class="ui-icon icon-server"></span></span>
+          <span class="selected-name">
+            <span data-i18n="کانفیگ انتخابی">کانفیگ انتخابی</span>
+            <strong dir="auto" id="selectedProfileName" aria-hidden="true"></strong>
+          </span>
+          <span class="ping-badge" id="selectedPing">—</span>
+          <span aria-hidden="true" class="ui-icon icon-chevron-down picker-chevron"></span>
+          <select id="profileSelect" data-i18n-aria-label="انتخاب کانفیگ" aria-label="انتخاب کانفیگ" disabled></select>
+        </label>
+        <div class="selected-latency hidden" id="selectedDetails">
+          <span id="selectedProtocol" dir="ltr"></span>
+          <button class="text-button" id="pingSelectedButton" type="button">
+            <span aria-hidden="true" class="ui-icon icon-activity"></span><span data-i18n="تست پینگ">تست پینگ</span>
+          </button>
+        </div>
+        <p class="empty-hint" id="connectionHint" data-i18n="با لینک کانفیگ یا سابسکریپشن شروع کنید.">با لینک کانفیگ یا سابسکریپشن شروع کنید.</p>
+        <div class="info-row">
+          <div class="engine-info">
+            <span class="status-dot" aria-hidden="true"></span>
+            <strong id="engineStatus"><span data-i18n="در حال بررسی…">در حال بررسی…</span></strong>
+          </div>
+          <div class="engine-actions">
+            <button class="text-button hidden" id="engineHelpButton" type="button"><span data-i18n="راهنمای نصب">راهنمای نصب</span></button>
+            <button aria-controls="logsBox" aria-expanded="false" class="text-button" id="showLogsButton" type="button"><span data-i18n="گزارش خطا">گزارش خطا</span></button>
+          </div>
+        </div>
+        <pre class="logs hidden" id="logsBox" dir="ltr"></pre>
+        <p class="privacy-note hidden" id="connectionPrivacy">
+          <span aria-hidden="true" class="ui-icon icon-info-circle"></span>
+          <span data-i18n="WebRTC غیرپراکسی هنگام اتصال محدود می‌شود.">WebRTC غیرپراکسی هنگام اتصال محدود می‌شود.</span>
+        </p>
+      </div>
+    </div>
+  </section>
+  <section class="tab-panel import-panel" id="tab-import" hidden>
+    <div class="section-card import-card">
+      <header class="section-title">
+        <span class="section-icon"><span aria-hidden="true" class="ui-icon icon-link"></span></span>
+        <div>
+          <h2 data-i18n="افزودن کانفیگ">افزودن کانفیگ</h2>
+          <p data-i18n="یک یا چند لینک، هر کدام در یک خط">یک یا چند لینک، هر کدام در یک خط</p>
+        </div>
+      </header>
+      <div class="entry-pad">
+        <textarea aria-label="لینک‌های کانفیگ، هر کدام در یک خط" data-i18n-aria-label="لینک‌های کانفیگ، هر کدام در یک خط" dir="ltr" id="manualLinks" placeholder="hysteria2://…&#10;vless://…" rows="2" spellcheck="false"></textarea>
+        <button class="paste-button" data-paste-field="manualLinks" data-i18n-aria-label="چسباندن لینک کانفیگ" type="button">
+          <span aria-hidden="true" class="ui-icon icon-clipboard-paste"></span><span data-i18n="چسباندن">چسباندن</span>
+        </button>
+      </div>
+      <button class="secondary-button" id="importButton" type="button"><span aria-hidden="true" class="ui-icon icon-plus"></span><span data-i18n="افزودن کانفیگ">افزودن کانفیگ</span></button>
+    </div>
+    <div class="section-card import-card subscription-card">
+      <header class="section-title">
+        <span class="section-icon sea"><span aria-hidden="true" class="ui-icon icon-refresh"></span></span>
+        <div>
+          <h2 data-i18n="افزودن اشتراک">افزودن اشتراک</h2>
+          <p data-i18n="لینک مستقیم HTTPS ارائه‌دهنده">لینک مستقیم HTTPS ارائه‌دهنده</p>
+        </div>
+      </header>
+      <div class="subscription-entry">
+        <input aria-label="نشانی سابسکریپشن" data-i18n-aria-label="نشانی سابسکریپشن" dir="ltr" id="subscriptionUrl" placeholder="https://example.com/sub" type="url" autocomplete="off" spellcheck="false">
+        <button class="paste-button accent-paste" data-paste-field="subscriptionUrl" data-i18n-aria-label="چسباندن لینک اشتراک" type="button">
+          <span aria-hidden="true" class="ui-icon icon-clipboard-paste"></span><span data-i18n="چسباندن">چسباندن</span>
+        </button>
+      </div>
+      <input aria-label="نام سابسکریپشن" data-i18n-aria-label="نام سابسکریپشن" data-i18n-placeholder="نام اشتراک (اختیاری)" id="subscriptionName" maxlength="80" placeholder="نام اشتراک (اختیاری)" type="text">
+      <button class="primary-button" id="addSubscriptionButton" type="button"><span aria-hidden="true" class="ui-icon icon-download"></span><span data-i18n="دریافت و افزودن اشتراک">دریافت و افزودن اشتراک</span></button>
+    </div>
+  </section>
+  <section class="tab-panel manage-panel" id="tab-manage" hidden>
+    <section class="management-card">
+      <header class="list-heading">
+        <div>
+          <div class="heading-label"><h2 data-i18n="پروفایل‌های شما">پروفایل‌های شما</h2><span class="counter" id="profileCount">۰</span></div>
+          <p class="section-subtitle" data-i18n="مدیریت، تست و انتخاب کانفیگ‌ها">مدیریت، تست و انتخاب کانفیگ‌ها</p>
+        </div>
+        <div class="heading-actions">
+          <button class="text-button small-action" id="pingAllButton" type="button"><span class="ui-icon icon-activity" aria-hidden="true"></span><span id="pingAllLabel" data-i18n="تست همه">تست همه</span></button>
+          <button aria-label="افزودن کانفیگ" class="square-button" data-i18n-aria-label="افزودن کانفیگ" data-open-import="manualLinks" type="button"><span aria-hidden="true" class="ui-icon icon-plus"></span></button>
+        </div>
+      </header>
+      <p aria-atomic="true" aria-live="polite" class="ping-progress hidden" id="pingProgress" role="status"></p>
+      <div class="item-list empty-list" id="profileList"></div>
+    </section>
+    <section class="management-card">
+      <header class="list-heading">
+        <div class="heading-label"><h2 data-i18n="اشتراک‌ها">اشتراک‌ها</h2><span class="counter" id="subscriptionCount">۰</span></div>
+        <button aria-label="افزودن سابسکریپشن" class="square-button" data-i18n-aria-label="افزودن سابسکریپشن" data-open-import="subscriptionUrl" type="button"><span aria-hidden="true" class="ui-icon icon-plus"></span></button>
+      </header>
+      <div class="item-list empty-list" id="subscriptionList"></div>
+    </section>
+  </section>
+  <section class="tab-panel routing-panel" id="tab-routing" hidden>
+    <form class="traffic-card" id="routingForm">
+      <header class="section-title">
+        <span class="section-icon large"><span aria-hidden="true" class="ui-icon icon-world"></span></span>
+        <div>
+          <h2 data-i18n="تفکیک ترافیک">تفکیک ترافیک</h2>
+          <p data-i18n="انتخاب سایت‌هایی که مستقیم باز می‌شوند">انتخاب سایت‌هایی که مستقیم باز می‌شوند</p>
+        </div>
+      </header>
+      <label class="routing-toggle" for="routingEnabled">
+        <span><strong data-i18n="اتصال مستقیم">اتصال مستقیم</strong><small data-i18n="برای دامنه‌ها و زیردامنه‌های این فهرست">برای دامنه‌ها و زیردامنه‌های این فهرست</small></span>
+        <input type="checkbox" id="routingEnabled" role="switch">
+      </label>
+      <label class="field-label" for="routingDomains" data-i18n="دامنه‌ها">دامنه‌ها</label>
+      <textarea id="routingDomains" dir="ltr" rows="3" maxlength="60000" placeholder="example.com&#10;https://example.org" spellcheck="false" autocomplete="off" aria-describedby="routingHint"></textarea>
+      <p id="routingHint" class="input-hint" data-i18n="آدرس سایت‌ها، هر کدام در یک خط">آدرس سایت‌ها، هر کدام در یک خط</p>
+      <button type="submit" id="saveRoutingButton" class="primary-button"><span aria-hidden="true" class="ui-icon icon-check"></span><span data-i18n="ذخیره تنظیمات">ذخیره تنظیمات</span></button>
+      <p id="routingStatus" class="routing-status" role="status" aria-live="polite"></p>
+      <details class="guide-details routing-help">
+        <summary><span class="ui-icon icon-info-circle" aria-hidden="true"></span><span data-i18n="راهنمای تفکیک ترافیک">راهنمای تفکیک ترافیک</span><span class="ui-icon icon-chevron-down" aria-hidden="true"></span></summary>
+        <div class="guide-detail-body">
+          <p data-i18n="دامنه و زیردامنه‌های آن مستقیم باز می‌شوند؛ مسیر و پورت لینک نادیده گرفته می‌شود. حداکثر ۲۰۰ سایت.">دامنه و زیردامنه‌های آن مستقیم باز می‌شوند؛ مسیر و پورت لینک نادیده گرفته می‌شود. حداکثر ۲۰۰ سایت.</p>
+          <p data-i18n="سایت‌های خارج از فهرست از اتصال انتخاب‌شده استفاده می‌کنند. منابع یک صفحه روی دامنه‌های دیگر فقط با افزودن آن دامنه‌ها مستقیم می‌شوند.">سایت‌های خارج از فهرست از اتصال انتخاب‌شده استفاده می‌کنند. منابع یک صفحه روی دامنه‌های دیگر فقط با افزودن آن دامنه‌ها مستقیم می‌شوند.</p>
+        </div>
+      </details>
+    </form>
+  </section>
+<section class="tab-panel guide-panel" id="tab-guide" hidden>
+  <header class="section-title guide-intro">
+    <span class="section-icon large"><span class="ui-icon icon-book" aria-hidden="true"></span></span>
+    <div>
+      <h2 data-i18n="راهنمای نصب">راهنمای نصب</h2>
+      <p data-i18n="برای اتصال، برنامهٔ مکمل را روی دستگاه نصب کنید.">برای اتصال، برنامهٔ مکمل را روی دستگاه نصب کنید.</p>
+    </div>
+  </header>
 <h2 class="guide-choice-title" data-i18n="روش نصب افزونه">روش نصب افزونه</h2>
 <div class="guide-methods" role="group">
 <button type="button" id="guide-store-button" data-guide-method="store" aria-controls="guide-method-store" aria-pressed="true">
-<span aria-hidden="true" class="ui-icon icon-world">
-</span>
+<span aria-hidden="true" class="ui-icon icon-store"></span>
 <strong>
-<span  data-i18n="نصب از کروم استور">نصب از کروم استور</span>
+<span data-i18n="فروشگاه وب کروم">فروشگاه وب کروم</span>
 </strong>
-<small>
-<span  data-i18n="افزونه از فروشگاه کروم">افزونه از فروشگاه کروم</span>
-</small>
 </button>
 <button type="button" id="guide-github-button" data-guide-method="github" aria-controls="guide-method-github" aria-pressed="false">
 <span aria-hidden="true" class="ui-icon icon-brand-github">
 </span>
 <strong>
-<span  data-i18n="نصب از گیت‌هاب">نصب از گیت‌هاب</span>
+<span data-i18n="گیت‌هاب">گیت‌هاب</span>
 </strong>
-<small>
-<span  data-i18n="بارگذاری دستی پوشه پروژه">بارگذاری دستی پوشه پروژه</span>
-</small>
 </button>
+</div>
+<div class="guide-quick">
+  <ol class="guide-steps section-card">
+    <li>
+      <h3 data-i18n="دریافت فایل نصب">دریافت فایل نصب</h3>
+      <p data-i18n="فایل ZIP را دانلود و استخراج کنید.">فایل ZIP را دانلود و استخراج کنید.</p>
+      <a class="guide-link" id="quickDownload" target="_blank" rel="noopener noreferrer"></a>
+    </li>
+    <li>
+      <h3 data-i18n="نصب برنامه مکمل">نصب برنامه مکمل</h3>
+      <p data-i18n="دستور زیر را در پوشهٔ استخراج‌شده اجرا کنید.">دستور زیر را در پوشهٔ استخراج‌شده اجرا کنید.</p>
+    </li>
+  </ol>
+  <div class="guide-command">
+    <div>
+      <span id="quickShell" dir="ltr"></span>
+      <button type="button" class="text-button small-action" data-guide-copy="quickInstallCommand"><span data-i18n="کپی دستور">کپی دستور</span></button>
+    </div>
+    <pre><code dir="ltr" id="quickInstallCommand"></code></pre>
+  </div>
 </div>
 <div id="guide-method-store" class="guide-method-panel" role="region" aria-labelledby="guide-store-button">
 <h2 class="guide-choice-title" data-i18n="سیستم‌عامل شما">سیستم‌عامل شما</h2>
@@ -308,6 +223,9 @@ trojan://..." rows="4">
 </button>
 </div>
 <div class="guide-platform-panel section-card" id="guide-store-windows" role="region" aria-labelledby="guide-store-windows-button">
+<details class="guide-details guide-full-steps">
+<summary><span class="ui-icon icon-book" aria-hidden="true"></span><span data-i18n="مراحل کامل نصب">مراحل کامل نصب</span><span class="ui-icon icon-chevron-down" aria-hidden="true"></span></summary>
+<div class="guide-detail-body">
 <p class="guide-requirements" data-i18n="Windows 10 یا 11 · Chrome 116 به بالا · PowerShell 5.1 و ‎.NET Framework 4.8">Windows 10 یا 11 · Chrome 116 به بالا · PowerShell 5.1 و ‎.NET Framework 4.8</p>
 <ol class="guide-steps">
 <li>
@@ -317,7 +235,7 @@ trojan://..." rows="4">
 </li>
 <li>
 <h3  data-i18n="برنامه مکمل را دانلود و استخراج کنید">برنامه مکمل را دانلود و استخراج کنید</h3>
-<a class="guide-link" href="https://github.com/pesarakloo/xray-for-chrome/raw/main/downloads/xray-companion-windows.zip" target="_blank" rel="noopener noreferrer" data-i18n="دانلود برنامه مکمل ویندوز">دانلود برنامه مکمل ویندوز</a>
+<a class="guide-link" data-guide-download href="https://github.com/pesarakloo/xray-for-chrome/raw/main/downloads/xray-companion-windows.zip" target="_blank" rel="noopener noreferrer" data-i18n="دانلود برنامه مکمل ویندوز">دانلود برنامه مکمل ویندوز</a>
 <p  data-i18n="فایل ZIP را کامل استخراج کنید. پوشه‌ای را باز کنید که install-windows.cmd داخل آن است.">فایل ZIP را کامل استخراج کنید. پوشه‌ای را باز کنید که install-windows.cmd داخل آن است.</p>
 </li>
 <li>
@@ -400,7 +318,12 @@ trojan://..." rows="4">
 </div>
 </details>
 </div>
+</details>
+</div>
 <div class="guide-platform-panel section-card" id="guide-store-macos" role="region" aria-labelledby="guide-store-macos-button" hidden>
+<details class="guide-details guide-full-steps">
+<summary><span class="ui-icon icon-book" aria-hidden="true"></span><span data-i18n="مراحل کامل نصب">مراحل کامل نصب</span><span class="ui-icon icon-chevron-down" aria-hidden="true"></span></summary>
+<div class="guide-detail-body">
 <p class="guide-requirements" data-i18n="macOS 12 به بالا · Chrome 116 به بالا · Intel و Apple Silicon">macOS 12 به بالا · Chrome 116 به بالا · Intel و Apple Silicon</p>
 <ol class="guide-steps">
 <li>
@@ -410,7 +333,7 @@ trojan://..." rows="4">
 </li>
 <li>
 <h3  data-i18n="برنامه مکمل را دانلود و استخراج کنید">برنامه مکمل را دانلود و استخراج کنید</h3>
-<a class="guide-link" href="https://github.com/pesarakloo/xray-for-chrome/raw/main/downloads/xray-companion-macos.zip" target="_blank" rel="noopener noreferrer" data-i18n="دانلود برنامه مکمل مک">دانلود برنامه مکمل مک</a>
+<a class="guide-link" data-guide-download href="https://github.com/pesarakloo/xray-for-chrome/raw/main/downloads/xray-companion-macos.zip" target="_blank" rel="noopener noreferrer" data-i18n="دانلود برنامه مکمل مک">دانلود برنامه مکمل مک</a>
 <p  data-i18n="روی فایل ZIP دوبار کلیک کنید. پوشه‌ای را باز کنید که install.command داخل آن است.">روی فایل ZIP دوبار کلیک کنید. پوشه‌ای را باز کنید که install.command داخل آن است.</p>
 </li>
 <li>
@@ -493,6 +416,8 @@ trojan://..." rows="4">
 </div>
 </details>
 </div>
+</details>
+</div>
 </div>
 <div id="guide-method-github" class="guide-method-panel" role="region" aria-labelledby="guide-github-button" hidden>
 <h2 class="guide-choice-title" data-i18n="سیستم‌عامل شما">سیستم‌عامل شما</h2>
@@ -509,12 +434,15 @@ trojan://..." rows="4">
 </button>
 </div>
 <div class="guide-platform-panel section-card" id="guide-github-windows" role="region" aria-labelledby="guide-github-windows-button">
+<details class="guide-details guide-full-steps">
+<summary><span class="ui-icon icon-book" aria-hidden="true"></span><span data-i18n="مراحل کامل نصب">مراحل کامل نصب</span><span class="ui-icon icon-chevron-down" aria-hidden="true"></span></summary>
+<div class="guide-detail-body">
 <p class="guide-requirements" data-i18n="Windows 10 یا 11 · Chrome 116 به بالا · PowerShell 5.1 و ‎.NET Framework 4.8">Windows 10 یا 11 · Chrome 116 به بالا · PowerShell 5.1 و ‎.NET Framework 4.8</p>
 <ol class="guide-steps">
 <li>
 <h3  data-i18n="بسته کامل پروژه را دریافت کنید">بسته کامل پروژه را دریافت کنید</h3>
 <p  data-i18n="بسته کامل را از GitHub دریافت و استخراج کنید. پوشه اصلی شامل extension، native-hosts و install-windows.cmd است؛ این پوشه را نگه دارید.">بسته کامل را از GitHub دریافت و استخراج کنید. پوشه اصلی شامل extension، native-hosts و install-windows.cmd است؛ این پوشه را نگه دارید.</p>
-<a class="guide-link" href="https://github.com/pesarakloo/xray-for-chrome/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer" data-i18n="دریافت بسته کامل از گیت‌هاب">دریافت بسته کامل از گیت‌هاب</a>
+<a class="guide-link" data-guide-download href="https://github.com/pesarakloo/xray-for-chrome/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer" data-i18n="دریافت بسته کامل از گیت‌هاب">دریافت بسته کامل از گیت‌هاب</a>
 </li>
 <li>
 <h3  data-i18n="افزونه را به Chrome اضافه کنید">افزونه را به Chrome اضافه کنید</h3>
@@ -600,13 +528,18 @@ trojan://..." rows="4">
 </div>
 </details>
 </div>
+</details>
+</div>
 <div class="guide-platform-panel section-card" id="guide-github-macos" role="region" aria-labelledby="guide-github-macos-button" hidden>
+<details class="guide-details guide-full-steps">
+<summary><span class="ui-icon icon-book" aria-hidden="true"></span><span data-i18n="مراحل کامل نصب">مراحل کامل نصب</span><span class="ui-icon icon-chevron-down" aria-hidden="true"></span></summary>
+<div class="guide-detail-body">
 <p class="guide-requirements" data-i18n="macOS 12 به بالا · Chrome 116 به بالا · Intel و Apple Silicon">macOS 12 به بالا · Chrome 116 به بالا · Intel و Apple Silicon</p>
 <ol class="guide-steps">
 <li>
 <h3  data-i18n="بسته کامل پروژه را دریافت کنید">بسته کامل پروژه را دریافت کنید</h3>
 <p  data-i18n="بسته کامل را از GitHub دریافت و استخراج کنید. پوشه اصلی شامل extension، native-hosts و install-windows.cmd است؛ این پوشه را نگه دارید.">بسته کامل را از GitHub دریافت و استخراج کنید. پوشه اصلی شامل extension، native-hosts و install-windows.cmd است؛ این پوشه را نگه دارید.</p>
-<a class="guide-link" href="https://github.com/pesarakloo/xray-for-chrome/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer" data-i18n="دریافت بسته کامل از گیت‌هاب">دریافت بسته کامل از گیت‌هاب</a>
+<a class="guide-link" data-guide-download href="https://github.com/pesarakloo/xray-for-chrome/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer" data-i18n="دریافت بسته کامل از گیت‌هاب">دریافت بسته کامل از گیت‌هاب</a>
 </li>
 <li>
 <h3  data-i18n="افزونه را به Chrome اضافه کنید">افزونه را به Chrome اضافه کنید</h3>
@@ -692,6 +625,8 @@ trojan://..." rows="4">
 </div>
 </details>
 </div>
+</details>
+</div>
 </div>
 <p id="guide-copy-status" class="guide-copy-status" role="status" aria-live="polite">
 </p>
@@ -714,104 +649,68 @@ trojan://..." rows="4">
 </details>
 <p class="guide-note" data-i18n="این افزونه فقط اتصال پروفایل عادی Chrome را مدیریت می‌کند. سرور یا اشتراک همراه آن ارائه نمی‌شود.">این افزونه فقط اتصال پروفایل عادی Chrome را مدیریت می‌کند. سرور یا اشتراک همراه آن ارائه نمی‌شود.</p>
 </section>
-<section class="tab-panel" id="tab-about">
-<div class="section-card about-card">
-<div class="about-hero">
-<span aria-hidden="true" class="brand-mark">
-<img alt="" height="44" src="../assets/ui/brand.webp" width="44"/>
-</span>
-<div>
-<h2 class="about-title">
-<span data-i18n="درباره ما">درباره ما</span>
-</h2>
-<p>Xray for Chrome · <span dir="ltr" id="appVersion">
-</span>
-</p>
-</div>
-</div>
-<p class="about-description">
-<span data-i18n="مدیریت کانفیگ‌ها و سابسکریپشن‌های Xray برای اتصال مرورگر کروم در ویندوز و مک.">مدیریت کانفیگ‌ها و سابسکریپشن‌های Xray برای اتصال مرورگر کروم در ویندوز و مک.</span>
-</p>
-<a class="about-link" href="https://chromewebstore.google.com/detail/xray-for-chrome/lifddnekhjaikimaajejkdbhfnifpcoo" rel="noopener noreferrer" target="_blank">
-<span aria-hidden="true" class="section-icon"><span class="ui-icon icon-download"></span></span>
-<span class="about-link-text">
-<strong data-i18n="فروشگاه وب کروم">فروشگاه وب کروم</strong>
-</span>
-<span aria-hidden="true" class="link-arrow"><span class="ui-icon icon-arrow-up-right"></span></span>
-</a>
-<a class="about-link" href="https://anisoft.ir" rel="noopener noreferrer" target="_blank">
-<span aria-hidden="true" class="section-icon">
-<span aria-hidden="true" class="ui-icon icon-world">
-</span>
-</span>
-<span class="about-link-text">
-<strong>
-<span data-i18n="وب‌سایت آنی‌سافت">وب‌سایت آنی‌سافت</span>
-</strong>
-<span dir="ltr">anisoft.ir</span>
-</span>
-<span aria-hidden="true" class="link-arrow">
-<span aria-hidden="true" class="ui-icon icon-arrow-up-right">
-</span>
-</span>
-</a>
-<a class="about-link" href="https://github.com/pesarakloo" rel="noopener noreferrer" target="_blank">
-<span aria-hidden="true" class="section-icon">
-<span aria-hidden="true" class="ui-icon icon-brand-github">
-</span>
-</span>
-<span class="about-link-text">
-<strong>
-<span data-i18n="گیت‌هاب">گیت‌هاب</span>
-</strong>
-<span dir="ltr">github.com/pesarakloo</span>
-</span>
-<span aria-hidden="true" class="link-arrow">
-<span aria-hidden="true" class="ui-icon icon-arrow-up-right">
-</span>
-</span>
-</a>
-<a class="about-link" href="../privacy.html" rel="noopener noreferrer" target="_blank">
-<span aria-hidden="true" class="section-icon">
-<span aria-hidden="true" class="ui-icon icon-shield-lock">
-</span>
-</span>
-<span class="about-link-text">
-<strong>
-<span data-i18n="حریم خصوصی">حریم خصوصی</span>
-</strong>
-<span dir="ltr">Privacy policy</span>
-</span>
-<span aria-hidden="true" class="link-arrow">
-<span aria-hidden="true" class="ui-icon icon-arrow-up-right">
-</span>
-</span>
-</a>
-<a class="about-link" href="https://t.me/xray_chrome" rel="noopener noreferrer" target="_blank">
-<span aria-hidden="true" class="section-icon">
-<span aria-hidden="true" class="ui-icon icon-brand-telegram">
-</span>
-</span>
-<span class="about-link-text">
-<strong>
-<span data-i18n="کانال تلگرام">کانال تلگرام</span>
-</strong>
-<span dir="ltr">t.me/xray_chrome</span>
-</span>
-<span aria-hidden="true" class="link-arrow">
-<span aria-hidden="true" class="ui-icon icon-arrow-up-right">
-</span>
-</span>
-</a>
-</div>
-</section>
-<div aria-live="polite" class="toast" id="toast" role="status">
-</div>
+  <section class="tab-panel about-panel" id="tab-about" hidden>
+    <div class="about-hero">
+      <img src="../assets/icon-128.png" alt="" width="62" height="62">
+      <div>
+        <h2 dir="ltr">Xray for Chrome</h2>
+        <p><span data-i18n="توسعه‌دهنده">توسعه‌دهنده</span> <bdi>Anisoft</bdi><span class="about-divider" aria-hidden="true"></span><bdi id="appVersion"></bdi></p>
+      </div>
+    </div>
+    <div class="about-links">
+      <a class="about-link" href="https://anisoft.ir" rel="noopener noreferrer" target="_blank">
+        <span class="about-icon"><span aria-hidden="true" class="ui-icon icon-world"></span></span>
+        <span class="about-link-text"><strong data-i18n="وب‌سایت آنی‌سافت">وب‌سایت آنی‌سافت</strong><small dir="ltr">anisoft.ir</small></span>
+        <span aria-hidden="true" class="ui-icon icon-arrow-up-right"></span>
+      </a>
+      <a class="about-link" href="https://github.com/pesarakloo/xray-for-chrome" rel="noopener noreferrer" target="_blank">
+        <span class="about-icon"><span aria-hidden="true" class="ui-icon icon-brand-github"></span></span>
+        <span class="about-link-text"><strong data-i18n="گیت‌هاب">گیت‌هاب</strong><small data-i18n="کد منبع، نسخه‌ها و پشتیبانی">کد منبع، نسخه‌ها و پشتیبانی</small></span>
+        <span aria-hidden="true" class="ui-icon icon-arrow-up-right"></span>
+      </a>
+      <a class="about-link store-link" href="https://chromewebstore.google.com/detail/xray-for-chrome/lifddnekhjaikimaajejkdbhfnifpcoo" rel="noopener noreferrer" target="_blank">
+        <span class="about-icon"><span aria-hidden="true" class="ui-icon icon-store"></span></span>
+        <span class="about-link-text"><strong data-i18n="فروشگاه وب کروم">فروشگاه وب کروم</strong><small data-i18n="صفحهٔ رسمی افزونه">صفحهٔ رسمی افزونه</small></span>
+        <span aria-hidden="true" class="ui-icon icon-arrow-up-right"></span>
+      </a>
+      <div class="about-other">
+        <a class="about-link" href="https://t.me/xray_chrome" rel="noopener noreferrer" target="_blank">
+          <span class="about-icon"><span aria-hidden="true" class="ui-icon icon-brand-telegram"></span></span>
+          <span class="about-link-text"><strong data-i18n="کانال تلگرام">کانال تلگرام</strong></span>
+          <span aria-hidden="true" class="ui-icon icon-arrow-up-right"></span>
+        </a>
+        <a class="about-link" id="privacyLink" href="../privacy.html#en" rel="noopener noreferrer" target="_blank">
+          <span class="about-icon"><span aria-hidden="true" class="ui-icon icon-shield-lock"></span></span>
+          <span class="about-link-text"><strong data-i18n="حریم خصوصی">حریم خصوصی</strong></span>
+          <span aria-hidden="true" class="ui-icon icon-arrow-up-right"></span>
+        </a>
+      </div>
+    </div>
+  </section>
+  <dialog class="access-dialog" id="subscriptionDialog" aria-labelledby="subscriptionDialogTitle">
+    <form method="dialog">
+      <h2 id="subscriptionDialogTitle" data-i18n="دسترسی به دامنهٔ اشتراک">دسترسی به دامنهٔ اشتراک</h2>
+      <p data-i18n="برای دریافت این اشتراک، دسترسی به دامنهٔ زیر را در کروم تأیید کنید.">برای دریافت این اشتراک، دسترسی به دامنهٔ زیر را در کروم تأیید کنید.</p>
+      <bdi class="subscription-domain" id="dialogDomain"></bdi>
+      <div class="dialog-actions">
+        <button class="primary-button" id="openSubscriptionAccess" type="button"><span data-i18n="ادامه در تب اشتراک">ادامه در تب اشتراک</span></button>
+        <button class="secondary-button" type="submit"><span data-i18n="لغو">لغو</span></button>
+      </div>
+      <p class="access-error" id="subscriptionDialogStatus" role="status"></p>
+    </form>
+  </dialog>
+  <section class="section-card access-panel" id="subscriptionAccess" aria-labelledby="accessTitle" hidden>
+    <header class="section-title">
+      <span class="section-icon sea large"><span class="ui-icon icon-shield-lock" aria-hidden="true"></span></span>
+      <div><h2 id="accessTitle" data-i18n="دسترسی به دامنهٔ اشتراک">دسترسی به دامنهٔ اشتراک</h2><bdi class="subscription-domain" id="accessDomain"></bdi></div>
+    </header>
+    <p id="accessIntro" data-i18n="پس از تأیید کروم، دریافت اشتراک در همین صفحه ادامه پیدا می‌کند.">پس از تأیید کروم، دریافت اشتراک در همین صفحه ادامه پیدا می‌کند.</p>
+    <button class="primary-button" id="grantSubscriptionAccess" type="button" hidden><span data-i18n="تأیید دسترسی و دریافت اشتراک">تأیید دسترسی و دریافت اشتراک</span></button>
+    <p id="accessStatus" role="status" aria-live="polite"></p>
+  </section>
+  <div aria-live="polite" class="toast" id="toast" role="status"></div>
 </main>
-<script src="popup.js" type="module">
-</script>
-<script src="guide.js" type="module">
-</script>
+<script src="popup.js" type="module"></script>
+<script src="guide.js" type="module"></script>
 </body>
 </html>
-

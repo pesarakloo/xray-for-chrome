@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { english, getLanguage, setLanguage, locale, t, localizeError } from '../extension/modules/i18n.js';
-import { subscriptionOrigin, requireSubscriptionAccess } from '../extension/modules/subscription-access.js';
+import { subscriptionOrigin } from '../extension/modules/subscription-access.js';
 
 test('first-run English default, Persian toggle, interpolation and error details', () => {
   assert.equal(getLanguage(), 'en');
@@ -37,21 +37,12 @@ test('every static translatable label and attribute has an English message', asy
   }
 });
 
-test('subscription grants cover the requested HTTPS host without credentials', async () => {
+test('subscription grants cover the requested HTTPS host without credentials', () => {
   assert.equal(subscriptionOrigin('https://sub.example:8443/private?token=secret'), 'https://sub.example/*');
   assert.equal(subscriptionOrigin('https://[::1]:8443/sub'), 'https://[::1]/*');
   for (const url of ['http://sub.example', 'file:///tmp/sub', 'javascript:alert(1)', 'https://user:pass@sub.example', 'broken']) {
     assert.throws(() => subscriptionOrigin(url));
   }
-  const previous = globalThis.chrome;
-  let request;
-  try {
-    globalThis.chrome = { permissions: { contains: async input => { request = input; return false; } } };
-    await assert.rejects(requireSubscriptionAccess('https://sub.example/sub'), /مجوز/);
-    assert.deepEqual(request, { origins: ['https://sub.example/*'] });
-    globalThis.chrome.permissions.contains = async () => true;
-    await requireSubscriptionAccess('https://sub.example/sub');
-  } finally { globalThis.chrome = previous; }
 });
 
 test('release manifest keeps optional site access, local code and no Incognito', async () => {

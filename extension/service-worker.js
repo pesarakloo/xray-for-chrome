@@ -3,7 +3,7 @@ import { buildXrayConfig } from "./modules/xray-config.js";
 import { nativeSend } from "./modules/native.js";
 import { DEFAULT_STATE, profileWithSources, readState, writeState, writeLatency, removeLatencies } from "./modules/storage.js";
 import { LatencyRunner } from "./modules/latency.js";
-import { requireSubscriptionAccess, subscriptionCandidates } from "./modules/subscription-access.js";
+import { SUBSCRIPTION_ACCESS_REQUIRED, subscriptionCandidates, subscriptionOrigin } from "./modules/subscription-access.js";
 import { parseBypassDomains, chromeProxyConfig } from "./modules/traffic-routing.js";
 
 const latencyRunner = new LatencyRunner({ readState, nativeSend, writeResult: writeLatency });
@@ -167,7 +167,7 @@ async function readSubscriptionBody(response) {
 }
 
 async function fetchSubscription(url, subscriptionId) {
-  await requireSubscriptionAccess(url);
+  const origin = subscriptionOrigin(url);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 20000);
   try {
@@ -201,7 +201,15 @@ async function fetchSubscription(url, subscriptionId) {
     throw firstError;
   } catch (error) {
     if (error.name === "AbortError") throw new Error("زمان دریافت سابسکریپشن تمام شد.");
-    if (error instanceof TypeError) throw new Error("دریافت اشتراک ناموفق بود؛ اتصال شبکه و لینک مستقیم HTTPS بدون تغییر مسیر را بررسی کنید.");
+    if (error instanceof TypeError) {
+      // Chrome can read a response without host access when the provider allows CORS.
+      if (!await chrome.permissions.contains({ origins: [origin] })) {
+        const accessError = new Error("برای دریافت این اشتراک، دسترسی به دامنهٔ آن را تأیید کنید.");
+        accessError.code = SUBSCRIPTION_ACCESS_REQUIRED;
+        throw accessError;
+      }
+      throw new Error("دریافت اشتراک ناموفق بود؛ اتصال شبکه و لینک مستقیم HTTPS بدون تغییر مسیر را بررسی کنید.");
+    }
     throw error;
   } finally {
     clearTimeout(timeout);
@@ -324,7 +332,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   const task = () => handleMessage(message);
   (mutations.includes(message?.action) ? serializeMutation(task) : task())
     .then((data) => sendResponse({ ok: true, data }))
-    .catch((error) => sendResponse({ ok: false, error: error.message || String(error) }));
+    .catch((error) => sendResponse({ ok: false, error: error.message || String(error), code: error.code }));
   return true;
 });
 

@@ -1,3 +1,10 @@
+# 0.7.7 — 2026-11-30
+
+- Redesigned Connect, Add, Manage, Split tunneling, Setup, About and Privacy, with the original logo and top navigation.
+- A circular Connect button above the selected profile, protocol and latency. Profile and subscription fields have paste controls.
+- Anisoft, GitHub and Chrome Web Store are the first three links in About.
+- Subscriptions that permit cross-origin reads import directly. If Chrome requires access, the request continues in a separate tab for that domain.
+
 # 0.7.6 — 2026-11-30
 
 - Added Hysteria2 links with TLS certificate pins, Salamander, Gecko and UDP port hopping.

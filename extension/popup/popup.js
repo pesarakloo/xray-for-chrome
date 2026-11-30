@@ -1,5 +1,5 @@
 import { t, localizeError, getLanguage, setLanguage, locale, applyTranslations } from "../modules/i18n.js";
-import { subscriptionOrigin } from "../modules/subscription-access.js";
+import { SUBSCRIPTION_ACCESS_REQUIRED, subscriptionOrigin } from "../modules/subscription-access.js";
 const $ = (selector) => document.querySelector(selector);
 let state = { profiles: [], subscriptions: [], latencies: {}, ping: {}, connection: { connected: false } };
 let toastTimer;
@@ -9,6 +9,16 @@ let pendingActions = 0;
 let routingDirty = false;
 const tabs = [...document.querySelectorAll(".tab")];
 const panels = [...document.querySelectorAll(".tab-panel")];
+const accessId = /^#subscription-access=([0-9a-f-]{36})$/.exec(location.hash)?.[1];
+const accessDialog = $("#subscriptionDialog");
+let subscriptionRequest;
+let accessDraft;
+
+const PROFILE_LABELS = {
+  vless: "VLESS", vmess: "VMess", shadowsocks: "Shadowsocks", trojan: "Trojan", hysteria: "Hysteria2",
+  reality: "REALITY", tls: "TLS", tcp: "TCP", raw: "TCP", ws: "WebSocket", websocket: "WebSocket",
+  grpc: "gRPC", xhttp: "XHTTP", httpupgrade: "HTTPUpgrade"
+};
 
 function faNumber(value) {
   return new Intl.NumberFormat(locale()).format(value || 0);
@@ -18,7 +28,11 @@ function send(action, data = {}) {
   return new Promise((resolve, reject) => {
     chrome.runtime.sendMessage({ action, ...data }, (response) => {
       if (chrome.runtime.lastError) return reject(new Error(chrome.runtime.lastError.message));
-      if (!response?.ok) return reject(new Error(response?.error || t("خطای ناشناخته")));
+      if (!response?.ok) {
+        const error = new Error(response?.error || t("خطای ناشناخته"));
+        error.code = response?.code;
+        return reject(error);
+      }
       resolve(response.data);
     });
   });
@@ -34,13 +48,24 @@ function toast(message, isError = false) {
 }
 
 async function busy(button, task) {
-  const oldContent = [...button.childNodes].map((node) => node.cloneNode(true));
+  const oldContent = document.createElement("span");
+  oldContent.append(...button.childNodes);
+  const label = document.createElement("span");
+  label.className = "busy-label";
+  label.textContent = t("کمی صبر کنید…");
   pendingActions++;
   $("#languageButton").disabled = true;
   button.disabled = true;
-  button.textContent = t("کمی صبر کنید…");
+  button.classList.add("is-busy");
+  button.append(oldContent, label);
   try { return await task(); }
-  finally { button.disabled = false; button.replaceChildren(...oldContent); pendingActions--; $("#languageButton").disabled = pendingActions > 0; }
+  finally {
+    button.disabled = false;
+    button.classList.remove("is-busy");
+    button.replaceChildren(...oldContent.childNodes);
+    pendingActions--;
+    $("#languageButton").disabled = pendingActions > 0;
+  }
 }
 
 function activateTab(name) {
@@ -109,6 +134,13 @@ function createButton(label, className, title, onClick) {
   return button;
 }
 
+function profileDetails(profile) {
+  const label = (value) => PROFILE_LABELS[String(value).toLowerCase()] || String(value).toUpperCase();
+  const security = profile.security && profile.security !== "none" ? label(profile.security) : "";
+  const transport = profile.protocol === "hysteria" ? "QUIC" : label(profile.transport || "tcp");
+  return [label(profile.protocol), security, transport].filter(Boolean).join(" · ");
+}
+
 function renderProfiles() {
   const select = $("#profileSelect");
   const selected = state.connection.connected ? state.connection.profileId : select.value || state.connection.profileId;
@@ -144,9 +176,8 @@ function renderProfiles() {
     name.dir = "auto";
     const meta = document.createElement("span");
     meta.className = "item-meta server-meta";
-    const labels = { vless: "VLESS", vmess: "VMess", shadowsocks: "Shadowsocks", trojan: "Trojan", hysteria: "Hysteria2", reality: "Reality", tls: "TLS", tcp: "TCP", raw: "TCP", ws: "WebSocket", websocket: "WebSocket", grpc: "gRPC", xhttp: "XHTTP", httpupgrade: "HTTPUpgrade" };
-    const display = (value) => labels[String(value).toLowerCase()] || String(value).toUpperCase();
-    meta.textContent = [display(profile.protocol || ""), profile.security && profile.security !== "none" ? display(profile.security) : "", profile.protocol === "hysteria" ? "QUIC" : display(profile.transport || "tcp")].filter(Boolean).join(" · ");
+    meta.dir = "ltr";
+    meta.textContent = profileDetails(profile);
     meta.title = `${meta.textContent} · ${profile.address}:${profile.port}`;
     const heading = document.createElement("div");
     heading.className = "item-heading";
@@ -196,7 +227,7 @@ function renderProfiles() {
     actions.append(menu);
     const emblem = document.createElement("span");
     emblem.className = "profile-emblem";
-    emblem.append(profileFlag(profile.name) || createIcon("world"));
+    emblem.append(profileFlag(profile.name) || createIcon("server"));
     row.append(emblem, main, ping, actions);
     list.append(row);
   }
@@ -224,20 +255,26 @@ function renderSubscriptions() {
     main.append(name, meta);
     const actions = document.createElement("div");
     actions.className = "item-actions";
-    actions.append(createButton(t("به‌روزرسانی"), "row-button", t("دریافت دوباره کانفیگ‌های این اشتراک"), async (event) => {
+    const refresh = createButton(t("به‌روزرسانی"), "row-button", t("دریافت دوباره کانفیگ‌های این اشتراک"), async (event) => {
+      const request = { action: "refreshSubscription", id: subscription.id, url: subscription.url };
       try {
-        await busy(event.currentTarget, async () => { await requestSubscriptionAccess(subscription.url); return send("refreshSubscription", { id: subscription.id }); });
+        await busy(event.currentTarget, () => send(request.action, { id: request.id }));
         await loadState();
         startPings({ missingOnly: true });
         toast(t("سابسکریپشن به‌روزرسانی شد."));
-      } catch (error) { toast(error.message, true); }
-    }));
+      } catch (error) { handleSubscriptionError(error, request); }
+    });
+    refresh.prepend(createIcon("refresh"));
+    actions.append(refresh);
     actions.append(createButton(t("حذف"), "row-button danger", t("حذف سابسکریپشن و کانفیگ‌های آن"), async () => {
       if (!confirm(t("سابسکریپشن «{name}» و کانفیگ‌های آن حذف شوند؟", { name: subscription.name }))) return;
       try { await send("deleteSubscription", { id: subscription.id }); await loadState(); toast(t("سابسکریپشن حذف شد.")); }
       catch (error) { toast(error.message, true); }
     }));
-    row.append(main, actions);
+    const emblem = document.createElement("span");
+    emblem.className = "profile-emblem subscription-emblem";
+    emblem.append(createIcon("link"));
+    row.append(emblem, main, actions);
     list.append(row);
   }
   $("#subscriptionCount").textContent = faNumber(state.subscriptions.length);
@@ -245,25 +282,23 @@ function renderSubscriptions() {
 
 function renderConnection() {
   const connected = Boolean(state.connection.connected);
-  $("#statusPill").classList.toggle("online", connected);
-  $("#statusPill").classList.toggle("offline", !connected);
-  $("#statusText").textContent = connected ? t("متصل") : t("قطع");
-  $(".shield").classList.toggle("connected", connected);
-  $(".hero-card").classList.toggle("is-connected", connected);
-  const hasProfiles = state.profiles.length > 0;
-  $(".hero-card").classList.toggle("has-profiles", hasProfiles);
-  $("#heroTitle").textContent = connected ? t("اتصال برقرار است") : hasProfiles ? t("آماده اتصال") : t("اولین کانفیگ را اضافه کنید");
   const profile = state.profiles.find((item) => item.id === (connected ? state.connection.profileId : $("#profileSelect").value));
-  $("#heroSubtitle").textContent = profile?.name || t("با لینک کانفیگ یا سابسکریپشن شروع کنید.");
-  $("#heroSubtitle").title = profile?.name || "";
+  const hasProfiles = state.profiles.length > 0;
+  $("#statusPill").classList.toggle("online", connected);
+  $("#heroTitle").textContent = connected ? t("اتصال برقرار است") : hasProfiles ? t("آماده اتصال") : t("اولین کانفیگ را اضافه کنید");
+  $("#selectedProfileName").textContent = profile?.name || "—";
+  $("#selectedProfileName").title = profile?.name || "";
+  $("#selectedProtocol").textContent = profile ? profileDetails(profile) : "";
+  $("#profilePicker").classList.toggle("hidden", !hasProfiles);
+  $("#selectedDetails").classList.toggle("hidden", !hasProfiles);
+  $("#profileSelect").disabled = connected || !hasProfiles;
+  $("#connectionHint").classList.toggle("hidden", hasProfiles || connected);
+  $("#connectionPrivacy").classList.toggle("hidden", !connected);
   $("#emptyConnectButton").classList.toggle("hidden", hasProfiles || connected);
-  for (const element of document.querySelectorAll('#profileSelect, label[for="profileSelect"], .selected-latency, .latency-note')) {
-    element.classList.toggle("hidden", !hasProfiles);
-  }
   const button = $("#connectButton");
-  button.textContent = connected ? t("قطع اتصال") : t("اتصال");
+  $("#connectButtonLabel").textContent = connected ? t("قطع اتصال") : t("اتصال");
   button.classList.toggle("disconnect", connected);
-  button.disabled = !connected && !hasProfiles;
+  button.disabled = button.classList.contains("is-busy") || (!connected && !hasProfiles);
   button.classList.toggle("hidden", !connected && !hasProfiles);
 }
 
@@ -278,10 +313,14 @@ async function checkEngine() {
     const description = status.version || (status.running ? t("Xray در حال اجرا") : t("Xray آماده"));
     $("#engineStatus").textContent = description.split("\n")[0];
     $("#engineStatus").title = description;
+    $(".engine-info").classList.add("ready");
+    $(".engine-info").classList.remove("unavailable");
     $("#engineHelpButton").classList.add("hidden");
   } catch (error) {
     $("#engineStatus").textContent = t("برنامه همراه در دسترس نیست");
     $("#engineStatus").title = localizeError(error.message);
+    $(".engine-info").classList.remove("ready");
+    $(".engine-info").classList.add("unavailable");
     $("#engineHelpButton").classList.remove("hidden");
   }
 }
@@ -325,7 +364,7 @@ function latencyView(profileId) {
 }
 
 function profileLabel(profile) {
-  return `${profile.name} · ${profile.protocol.toUpperCase()} · ${latencyView(profile.id).label}`;
+  return `${profile.name} · ${PROFILE_LABELS[profile.protocol] || profile.protocol.toUpperCase()} · ${latencyView(profile.id).label}`;
 }
 
 function paintLatency(element, profileId) {
@@ -348,7 +387,7 @@ function renderLatencies() {
   $("#pingSelectedButton").disabled = running || pingStarting || !$("#profileSelect").value;
   document.querySelectorAll("[data-ping-button]").forEach((button) => { button.disabled = running || pingStarting; });
   $("#pingAllButton").disabled = pingStarting || !state.profiles.length || (running && state.ping.cancelled);
-  $("#pingAllButton").textContent = running ? (state.ping.cancelled ? t("در حال توقف…") : t("توقف تست")) : t("تست همه");
+  $("#pingAllLabel").textContent = running ? (state.ping.cancelled ? t("در حال توقف…") : t("توقف تست")) : t("تست همه");
   const progress = $("#pingProgress");
   progress.classList.toggle("error", Boolean(state.ping?.error));
   const successes = Object.values(state.latencies || {}).filter((item) => item.status === "ok").length;
@@ -520,16 +559,31 @@ $("#addSubscriptionButton").addEventListener("click", async (event) => {
   const name = $("#subscriptionName").value.trim();
   const url = $("#subscriptionUrl").value.trim();
   if (!url) return toast(t("لینک سابسکریپشن را وارد کنید."), true);
+  const request = { action: "addSubscription", name, url };
   try {
-    const result = await busy(event.currentTarget, async () => { await requestSubscriptionAccess(url); return send("addSubscription", { name, url }); });
+    const result = await busy(event.currentTarget, () => send(request.action, { name, url }));
     $("#subscriptionName").value = "";
     $("#subscriptionUrl").value = "";
     await loadState();
     toast(t("{count} کانفیگ از سابسکریپشن دریافت شد.", { count: faNumber(result.added) }));
     activateTab("connect");
     startPings({ missingOnly: true });
-  } catch (error) { toast(error.message, true); }
+  } catch (error) { handleSubscriptionError(error, request); }
 });
+
+for (const button of document.querySelectorAll("[data-paste-field]")) {
+  button.addEventListener("click", async () => {
+    const field = document.getElementById(button.dataset.pasteField);
+    try {
+      const text = (await navigator.clipboard.readText()).trim();
+      if (!text) return toast(t("کلیپ‌بورد خالی است."));
+      if (field instanceof HTMLTextAreaElement) field.setRangeText(text, field.selectionStart, field.selectionEnd, "end");
+      else field.value = text;
+    } catch {
+      toast(t("برای چسباندن در فیلد از Ctrl+V یا ⌘V استفاده کنید."));
+    } finally { field.focus(); }
+  });
+}
 
 $("#showLogsButton").addEventListener("click", async () => {
   const box = $("#logsBox");
@@ -549,23 +603,101 @@ $("#showLogsButton").addEventListener("click", async () => {
   } catch (error) { toast(error.message, true); }
 });
 
-initializeLanguage().then(() => Promise.all([loadState(), checkEngine()]))
-  .then(() => startPings({ missingOnly: true }))
-  .catch((error) => toast(error.message, true));
+function handleSubscriptionError(error, request) {
+  if (error.code !== SUBSCRIPTION_ACCESS_REQUIRED) return toast(error.message, true);
+  subscriptionRequest = request;
+  $("#dialogDomain").textContent = new URL(request.url).hostname;
+  $("#subscriptionDialogStatus").textContent = "";
+  if (!accessDialog.open) accessDialog.showModal();
+}
 
+// The browser can close an action popup when it shows a permissions prompt.
+// Keep the pending request in extension-only session storage and consent in a tab.
+const accessKey = (id) => `subscription-access:${id}`;
+accessDialog.addEventListener("close", () => { subscriptionRequest = null; });
+$("#openSubscriptionAccess").addEventListener("click", async (event) => {
+  const request = subscriptionRequest;
+  if (!request) return;
+  const id = crypto.randomUUID();
+  const key = accessKey(id);
+  try {
+    await busy(event.currentTarget, async () => {
+      await chrome.storage.session.set({ [key]: { ...request, expiresAt: Date.now() + 15 * 60_000 } });
+      await chrome.tabs.create({ url: chrome.runtime.getURL(`popup/popup.html#subscription-access=${id}`) });
+    });
+    accessDialog.close();
+  } catch (error) {
+    await chrome.storage.session.remove(key).catch(() => {});
+    $("#subscriptionDialogStatus").textContent = localizeError(error.message);
+  }
+});
 
-// permissions.request must run directly in the Add/Refresh click, before other I/O.
-async function requestSubscriptionAccess(url) {
-  const granted = await chrome.permissions.request({ origins: [subscriptionOrigin(url)] });
-  if (!granted) throw new Error("مجوز دریافت این سابسکریپشن داده نشده است؛ از دکمه افزودن یا به‌روزرسانی استفاده کنید.");
+function accessExpired() {
+  $("#grantSubscriptionAccess").hidden = true;
+  $("#accessIntro").hidden = true;
+  $("#accessDomain").textContent = "";
+  $("#accessStatus").textContent = t("درخواست منقضی شده است. لینک اشتراک را دوباره در افزونه وارد کنید.");
+}
+
+async function restoreSubscriptionAccess() {
+  const key = accessKey(accessId);
+  accessDraft = (await chrome.storage.session.get(key))[key];
+  if (!accessDraft || Date.now() >= accessDraft.expiresAt) {
+    accessExpired();
+    await chrome.storage.session.remove(key);
+    return;
+  }
+  $("#accessDomain").textContent = new URL(accessDraft.url).hostname;
+  $("#grantSubscriptionAccess").hidden = false;
+}
+
+$("#grantSubscriptionAccess").addEventListener("click", async (event) => {
+  if (!accessDraft || Date.now() >= accessDraft.expiresAt) return accessExpired();
+  const { action, name, url, id } = accessDraft;
+  const status = $("#accessStatus");
+  status.textContent = "";
+  status.classList.remove("error");
+  try {
+    const result = await busy(event.currentTarget, async () => {
+      const granted = await chrome.permissions.request({ origins: [subscriptionOrigin(url)] });
+      if (!granted) throw new Error(t("دسترسی تأیید نشد. برای دریافت اشتراک می‌توانید دوباره تلاش کنید."));
+      return send(action, { name, url, id });
+    });
+    accessDraft = null;
+    chrome.storage.session.remove(accessKey(accessId)).catch(() => {});
+    $("#grantSubscriptionAccess").hidden = true;
+    $("#accessIntro").hidden = true;
+    status.textContent = action === "refreshSubscription"
+      ? t("سابسکریپشن به‌روزرسانی شد.")
+      : t("{count} کانفیگ از سابسکریپشن دریافت شد.", { count: faNumber(result.added) });
+    send("pingProfiles", { missingOnly: true }).catch(() => {});
+  } catch (error) {
+    status.textContent = localizeError(error.message);
+    status.classList.add("error");
+  }
+});
+
+function translateView() {
+  applyTranslations();
+  $("#privacyLink").href = `../privacy.html#${getLanguage()}`;
 }
 
 async function initializeLanguage() {
   let saved = {};
   try { saved = await chrome.storage.local.get("uiLanguage"); } catch { /* English fallback. */ }
   setLanguage(saved.uiLanguage || "en");
-  applyTranslations();
+  translateView();
 }
+
+if (accessId) {
+  document.documentElement.classList.add("access-mode");
+  $("#subscriptionAccess").hidden = false;
+}
+initializeLanguage().then(async () => {
+  if (accessId) return restoreSubscriptionAccess();
+  await Promise.all([loadState(), checkEngine()]);
+  startPings({ missingOnly: true });
+}).catch((error) => toast(error.message, true));
 
 $("#languageButton").addEventListener("click", async () => {
   const button = $("#languageButton");
@@ -574,7 +706,8 @@ $("#languageButton").addEventListener("click", async () => {
     const next = getLanguage() === "fa" ? "en" : "fa";
     await chrome.storage.local.set({ uiLanguage: next });
     setLanguage(next);
-    applyTranslations();
+    translateView();
+    if (accessId) return;
     renderProfiles(); renderSubscriptions(); renderConnection(); renderLatencies(); renderRouting();
     $("#showLogsButton").textContent = t($("#logsBox").classList.contains("hidden") ? "گزارش خطا" : "بستن گزارش");
     $("#toast").classList.remove("show");

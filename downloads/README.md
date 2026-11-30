@@ -1,4 +1,4 @@
-# Companion downloads — package 0.7.6
+# Companion downloads — package 0.7.7
 
 [فارسی](README.fa.md)
 

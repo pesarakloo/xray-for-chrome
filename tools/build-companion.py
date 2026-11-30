@@ -23,7 +23,7 @@ release.mkdir(exist_ok=True)
 
 WINDOWS_README = f"""Xray for Chrome - Windows companion (package v{version})
 
-1. Open the installed extension > Setup guide > Chrome Web Store > Windows.
+1. Open the installed extension > Setup > Chrome Web Store > Windows.
 2. Download and fully extract this ZIP. Open the folder containing install-windows.cmd.
 3. Type powershell in File Explorer's address bar and press Enter.
 4. Copy the Windows install command from that extension's guide and run it here.
@@ -40,7 +40,7 @@ in the guide. Persian instructions: README.fa.txt
 
 MACOS_README = f"""Xray for Chrome - macOS companion (package v{version})
 
-1. Open the installed extension > Setup guide > Chrome Web Store > macOS.
+1. Open the installed extension > Setup > Chrome Web Store > macOS.
 2. Extract this ZIP. Open the folder containing install.command.
 3. Open Terminal, type cd and a space, drag this folder into Terminal, then press Enter.
 4. Copy the Mac install command from that extension's guide and run it here.
@@ -57,7 +57,7 @@ scripts are under native-hosts/macos/ instead. Persian instructions: README.fa.t
 
 WINDOWS_README_FA = f"""برنامه مکمل ویندوز Xray for Chrome — نسخه بسته {version}
 
-۱. در افزونه نصب‌شده، آموزش اتصال ← نصب از کروم استور ← ویندوز را انتخاب کنید.
+۱. در افزونه نصب‌شده، آموزش ← فروشگاه وب کروم ← ویندوز را انتخاب کنید.
 ۲. ZIP را کامل استخراج کنید و پوشه دارای install-windows.cmd را باز کنید.
 ۳. در نوار آدرس File Explorer عبارت powershell بنویسید و Enter بزنید.
 ۴. دستور نصب را از آموزش همان افزونه کپی و اینجا اجرا کنید؛ دستور شناسه واقعی افزونه را دارد.
@@ -73,7 +73,7 @@ WINDOWS_README_FA = f"""برنامه مکمل ویندوز Xray for Chrome — �
 
 MACOS_README_FA = f"""برنامه مکمل مک Xray for Chrome — نسخه بسته {version}
 
-۱. در افزونه نصب‌شده، آموزش اتصال ← نصب از کروم استور ← مک را انتخاب کنید.
+۱. در افزونه نصب‌شده، آموزش ← فروشگاه وب کروم ← مک را انتخاب کنید.
 ۲. ZIP را استخراج و پوشه دارای install.command را باز کنید.
 ۳. Terminal را باز کنید، cd و یک فاصله بنویسید، این پوشه را بکشید و Enter بزنید.
 ۴. دستور نصب را از آموزش همان افزونه کپی و اینجا اجرا کنید؛ دستور با /bin/zsh ./install.command شروع می‌شود و --extension-id دارد.

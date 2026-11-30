@@ -5,6 +5,10 @@ const guide = document.querySelector("#tab-guide");
 const methodButtons = [...guide.querySelectorAll("[data-guide-method]")];
 const platformButtons = [...guide.querySelectorAll("[data-guide-platform]")];
 const copyStatus = guide.querySelector("#guide-copy-status");
+const extensionId = chrome.runtime.id;
+const quickDownload = guide.querySelector("#quickDownload");
+const quickCommand = guide.querySelector("#quickInstallCommand");
+const quickCopy = guide.querySelector('[data-guide-copy="quickInstallCommand"]');
 let method = chrome.runtime.id === STORE_EXTENSION_ID ? "store" : "github";
 let platform = /Macintosh|Mac OS X|macOS/i.test(navigator.userAgent) ? "macos" : "windows";
 
@@ -13,13 +17,26 @@ function showRoute() {
   for (const panel of guide.querySelectorAll(".guide-method-panel")) panel.hidden = panel.id !== `guide-method-${method}`;
   for (const button of platformButtons) button.setAttribute("aria-pressed", String(button.dataset.guidePlatform === platform));
   for (const panel of guide.querySelectorAll(".guide-platform-panel")) panel.hidden = panel.id !== `guide-${method}-${platform}`;
+  const route = guide.querySelector(`#guide-${method}-${platform}`);
+  quickDownload.href = route.querySelector("[data-guide-download]").href;
+  quickDownload.dataset.i18n = method === "store" ? "دریافت برنامه مکمل" : "دریافت بسته کامل از گیت‌هاب";
+  quickDownload.textContent = t(quickDownload.dataset.i18n);
+  guide.querySelector("#quickShell").textContent = platform === "windows" ? "PowerShell" : "Terminal";
+  try {
+    quickCommand.textContent = setupCommand(method, platform, "install", extensionId);
+    delete quickCommand.dataset.i18n;
+    quickCopy.disabled = false;
+  } catch {
+    quickCommand.dataset.i18n = "شناسه افزونه در دسترس نیست؛ راهنما را از داخل افزونه نصب‌شده باز کنید.";
+    quickCommand.textContent = t(quickCommand.dataset.i18n);
+    quickCopy.disabled = true;
+  }
   copyStatus.textContent = "";
 }
 for (const button of methodButtons) button.addEventListener("click", () => { method = button.dataset.guideMethod; showRoute(); });
 for (const button of platformButtons) button.addEventListener("click", () => { platform = button.dataset.guidePlatform; showRoute(); });
 showRoute();
 
-const extensionId = chrome.runtime.id;
 document.querySelector("#extensionId").textContent = extensionId || "—";
 for (const code of guide.querySelectorAll("[data-guide-command]")) {
   try {

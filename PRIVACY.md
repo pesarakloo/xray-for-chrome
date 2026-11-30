@@ -2,7 +2,7 @@
 
 [فارسی](PRIVACY.fa.md)
 
-Version 0.7.6 · Updated: 2026-11-30
+Version 0.7.7 · Updated: 2026-11-30
 
 ## Purpose and scope
 
@@ -10,13 +10,13 @@ Xray for Chrome, by Anisoft, manages profiles and subscriptions and configures a
 
 ## Local data
 
-Profile links and names, server addresses and ports, credentials such as UUIDs and passwords, TLS and transport settings, subscription URLs and tokens, quota metadata returned by providers, latency results and timestamps, connection state and language are stored in chrome.storage.local. Chrome Sync is not used. The companion receives configuration and credentials through Native Messaging and stores its runtime configuration and error logs on the device. These records do not have application-level encryption; people with access to the operating-system account may access them.
+Profile links and names, server addresses and ports, credentials such as UUIDs and passwords, TLS and transport settings, subscription URLs and tokens, quota metadata returned by providers, latency results and timestamps, connection state and language are stored in chrome.storage.local. Chrome Sync is not used. The companion receives configuration and credentials through Native Messaging and stores its runtime configuration and error logs on the device. These records do not have application-level encryption; people with access to the operating-system account may access them. A pending subscription is kept in extension-only session storage when you continue in a separate tab. The browser clears that storage at the end of its session.
 
 The split tunneling switch and direct-site domain list are also stored locally. When enabled, matching domains and their subdomains connect directly instead of through the extension proxy, exposing the normal connection IP to those sites. Other domains, including third-party resources on the same page, keep their own routing rules. You can clear the list or disable the switch in the Split tunneling tab; disabling it keeps the list.
 
 ## Network connections
 
-Subscriptions are fetched only when you add or refresh them and grant access to the requested domain, using the direct HTTPS URL you provide. Fallback link-list requests use that same origin. The provider receives the network address and request, including any token in the URL. While connected, browser traffic goes through the local core to your selected proxy server. Its operator may see connection metadata and destinations and, for unencrypted traffic, content. Protection depends on your configuration, protocol and provider. The extension does not read page content, cookies or Chrome history through browser APIs and does not record browsing history for the developer.
+Subscriptions are fetched from the direct HTTPS URL you provide when you add or refresh them. When Chrome cannot read the response without access, you can grant optional access to that domain and retry. Fallback link-list requests use that same origin. The provider receives the network address and request, including any token in the URL. While connected, browser traffic goes through the local core to your selected proxy server. Its operator may see connection metadata and destinations and, for unencrypted traffic, content. Protection depends on your configuration, protocol and provider. The extension does not read page content, cookies or Chrome history through browser APIs and does not record browsing history for the developer.
 
 ## Automatic tests and core downloads
 
@@ -28,7 +28,7 @@ This version contains no advertising, behavioral analytics or automatic upload o
 
 ## Permissions
 
-The alarms permission checks the status of an active connection locally. The proxy permission applies and clears Chrome proxy settings; nativeMessaging communicates with the companion; storage holds local data and language; privacy requests a restriction on non-proxied WebRTC while connected. Optional HTTPS access is requested for the subscription domain when adding or refreshing it. Subscription content is parsed as configuration data; downloaded JavaScript is not executed.
+The alarms permission checks the status of an active connection locally. The proxy permission applies and clears Chrome proxy settings; nativeMessaging communicates with the companion; storage holds local data and language; privacy requests a restriction on non-proxied WebRTC while connected. Optional HTTPS access is requested only for the subscription domain when needed. Subscription content is parsed as configuration data; downloaded JavaScript is not executed.
 
 ## Retention and deletion
 
