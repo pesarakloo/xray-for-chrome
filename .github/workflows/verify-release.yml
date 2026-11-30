@@ -58,6 +58,7 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --no-package-lock puppeteer@24.37.5
       - name: Check the toolbar popup and narrow layouts
+        timeout-minutes: 3
         run: xvfb-run --auto-servernum --server-args="-screen 0 1280x960x24" node --test tests/popup-layout.mjs
 
   macos:

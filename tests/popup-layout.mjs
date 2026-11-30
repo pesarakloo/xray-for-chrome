@@ -62,6 +62,9 @@ test("Chrome toolbar popup keeps its size and fits the tabs in both languages", 
   const browser = await puppeteer.launch({
     headless: false,
     defaultViewport: null,
+    pipe: true,
+    timeout: 20_000,
+    protocolTimeout: 15_000,
     enableExtensions: [extension],
     args: ["--no-sandbox", "--disable-dev-shm-usage", "--window-size=1280,900"],
   });
