@@ -146,6 +146,10 @@ test("Chrome toolbar popup keeps its size and fits the tabs in both languages", 
       };
       const send = chrome.runtime.sendMessage.bind(chrome.runtime);
       chrome.runtime.sendMessage = (message, callback) => {
+        if (message.action === "logs") {
+          queueMicrotask(() => callback({ ok: true, data: { logs: "Fixture report" } }));
+          return;
+        }
         if (message.action === "nativeStatus") {
           queueMicrotask(() => callback({
             ok: true,
@@ -220,6 +224,23 @@ test("Chrome toolbar popup keeps its size and fits the tabs in both languages", 
     await narrow.$eval("#languageButton", (button) => button.click());
     await narrow.waitForFunction(() => document.documentElement.dir === "rtl");
     await checkConnectDirection(narrow, "rtl");
+
+    const reportIcon = "#showLogsButton .icon-info-circle";
+    await narrow.waitForSelector(reportIcon, { visible: true });
+    await narrow.click("#showLogsButton");
+    await narrow.waitForSelector('#showLogsButton[aria-expanded="true"]');
+    await narrow.waitForSelector(reportIcon, { visible: true });
+    await narrow.click("#showLogsButton");
+    await narrow.waitForSelector('#showLogsButton[aria-expanded="false"]');
+    await narrow.waitForSelector(reportIcon, { visible: true });
+
+    await narrow.$eval('.tab[data-tab="manage"]', (tab) => tab.click());
+    const nameLayout = await narrow.$eval("#tab-manage .item-heading", (heading) => {
+      const name = heading.querySelector(".item-name");
+      return { display: getComputedStyle(heading).display, nameWidth: name.clientWidth, headingWidth: heading.clientWidth };
+    });
+    assert.equal(nameLayout.display, "block");
+    assert.equal(nameLayout.nameWidth, nameLayout.headingWidth);
   } finally {
     await browser.close();
   }

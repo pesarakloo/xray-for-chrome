@@ -326,7 +326,7 @@ img { display: block; object-fit: contain; }
 .selected-name span { color: var(--muted); font-size: 11px; }
 .selected-name strong { overflow: hidden; font-size: 15px; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
 /* Place the whole name at the card's start while keeping its own text direction. */
-.selected-name strong, .item-heading .item-name { justify-self: start; max-inline-size: 100%; text-align: start; }
+.selected-name strong { justify-self: start; max-inline-size: 100%; text-align: start; }
 
 .selected-latency, .info-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-inline: 2px; }
 .selected-latency { min-height: 42px; }
@@ -387,7 +387,7 @@ html[dir='rtl'] .paste-button { direction: rtl; }
 .profile-emblem { width: 34px; height: 34px; }
 .profile-flag { width: 24px; height: 20px; border-radius: 4px; }
 .item-main { flex: 1; min-width: 0; }
-.item-heading { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.item-heading { min-width: 0; }
 .item-name, .item-meta { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: match-parent; }
 .item-name { font-size: 13px; font-weight: 720; }
 .item-meta { color: #9fb3d7; font-size: 10px; }

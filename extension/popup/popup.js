@@ -594,9 +594,10 @@ for (const button of document.querySelectorAll("[data-paste-field]")) {
 $("#showLogsButton").addEventListener("click", async () => {
   const box = $("#logsBox");
   const button = $("#showLogsButton");
+  const label = $("#showLogsLabel");
   if (!box.classList.contains("hidden")) {
     box.classList.add("hidden");
-    button.textContent = t("گزارش خطا");
+    label.textContent = t("گزارش خطا");
     button.setAttribute("aria-expanded", "false");
     return;
   }
@@ -604,7 +605,7 @@ $("#showLogsButton").addEventListener("click", async () => {
     const response = await send("logs");
     box.textContent = response.logs || t("گزارشی ثبت نشده است.");
     box.classList.remove("hidden");
-    button.textContent = t("بستن گزارش");
+    label.textContent = t("بستن گزارش");
     button.setAttribute("aria-expanded", "true");
   } catch (error) { toast(error.message, true); }
 });
@@ -657,7 +658,7 @@ $("#languageButton").addEventListener("click", async () => {
     setLanguage(next);
     translateView();
     renderProfiles(); renderSubscriptions(); renderConnection(); renderLatencies(); renderRouting();
-    $("#showLogsButton").textContent = t($("#logsBox").classList.contains("hidden") ? "گزارش خطا" : "بستن گزارش");
+    $("#showLogsLabel").textContent = t($("#logsBox").classList.contains("hidden") ? "گزارش خطا" : "بستن گزارش");
     $("#toast").classList.remove("show");
     $("#guide-copy-status").textContent = "";
     await checkEngine();

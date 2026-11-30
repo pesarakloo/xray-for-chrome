@@ -82,8 +82,13 @@ jobs:
     if: >-
       github.event_name == 'push' &&
       (github.ref_type == 'tag' ||
-       (github.ref_name == 'main' && startsWith(github.event.head_commit.message, 'Publish release ')))
+       (github.ref_name == 'main' &&
+        (startsWith(github.event.head_commit.message, 'Publish release ') ||
+         startsWith(github.event.head_commit.message, 'Refresh release '))))
     needs: [package, popup, macos, windows]
+    concurrency:
+      group: xray-release
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -101,6 +106,19 @@ jobs:
         run: |
           if [[ "$GITHUB_REF_TYPE" != tag ]]; then
             read -r title <<< "$RELEASE_REQUEST"
+            if [[ "$title" == "Refresh release $RELEASE_VERSION" ]]; then
+              notes_file="docs/releases/$RELEASE_VERSION.md"
+              [[ -f "$notes_file" ]]
+              release_api="repos/$GITHUB_REPOSITORY/releases/latest"
+              [[ "$(gh api "$release_api" --jq '.tag_name')" == "$RELEASE_VERSION" ]]
+              [[ "$(gh api "$release_api" --jq '.immutable // false')" == "false" ]]
+              (cd release-packages && sha256sum -c SHA256SUMS.txt)
+              gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$RELEASE_VERSION" \
+                --raw-field "sha=$GITHUB_SHA" --field force=false --silent
+              gh release upload "$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" --clobber release-packages/*
+              gh release edit "$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" --notes-file "$notes_file"
+              exit 0
+            fi
             [[ "$title" == "Publish release $RELEASE_VERSION" ]]
             if ! tag_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_VERSION" --jq .object.sha 2>/dev/null); then
               tag_sha=$(gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
