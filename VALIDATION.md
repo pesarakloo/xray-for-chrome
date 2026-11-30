@@ -1,3 +1,13 @@
+# Validation — 0.7.6
+
+- 67 Node tests cover imports, configuration generation, subscription formats, shared profile ownership and proxy state after the core stops.
+- The official Linux Xray 26.11.9 passed local Hysteria2 traffic tests for trusted TLS, a pinned certificate, Salamander, Gecko and a UDP port-hopping configuration. It rejected an untrusted certificate and an incorrect pin.
+- Marzban and PasarGuard tests use representative HTTPS response fixtures. The tests cover the fixed link, alternate link-list endpoints, preserved access restrictions, plain text and Base64.
+- The isolated Chrome preview passed at 360px and 496px in English and Persian, including the Store link in About.
+- The macOS shell syntax and the TCP helper harness passed. Native installation and end-to-end Chrome integration still require testing on Windows and macOS.
+
+The historical 0.7.5 checks are below.
+
 # Validation — 0.7.5
 
 [فارسی](VALIDATION.fa.md)

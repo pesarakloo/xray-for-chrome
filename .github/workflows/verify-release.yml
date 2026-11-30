@@ -1,0 +1,82 @@
+name: Verify and package Xray for Chrome
+
+on:
+  push:
+    branches: [main]
+    tags: ['[0-9]*.[0-9]*.[0-9]*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run check
+      - run: npm test
+      - name: Verify committed companion packages
+        run: |
+          npm run companion
+          (cd downloads && sha256sum -c SHA256SUMS.txt)
+          git diff --exit-code -- downloads/
+      - name: Build both release packages from the same commit
+        id: build
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "$version" ]]; then
+            echo "Tag $GITHUB_REF_NAME does not match version $version" >&2
+            exit 1
+          fi
+          output="$RUNNER_TEMP/xray-release"
+          mkdir -p "$output"
+          npm run release -- \
+            --output "$output/xray-for-chrome-v$version-chrome-web-store.zip" \
+            --github-output "$output/xray-for-chrome-v$version-github.zip"
+          (cd "$output" && sha256sum ./*.zip > SHA256SUMS.txt)
+          echo "path=$output" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xray-release-packages
+          path: ${{ steps.build.outputs.path }}
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check installers and native host
+        run: |
+          for script in native-hosts/macos/*.command; do zsh -n "$script"; done
+          python3 tests/helpers/mac-tcp-harness.py
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate PowerShell launchers and compile the native host
+        shell: powershell
+        run: .\tests\windows-launcher.Tests.ps1
+
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [package, macos, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: xray-release-packages
+          path: release-packages
+      - name: Publish the packages on the matching GitHub tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "v$GITHUB_REF_NAME" --generate-notes release-packages/*

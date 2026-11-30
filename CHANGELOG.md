@@ -1,3 +1,12 @@
+# 0.7.6 — 2026-11-30
+
+- Added Hysteria2 links with TLS certificate pins, Salamander, Gecko and UDP port hopping.
+- Updated the pinned Xray core to 26.11.9 on Windows and macOS.
+- Fixed Trojan outbound compatibility and stale Chrome proxy state after the core stops.
+- Added Marzban and PasarGuard link-list formats and preserved profiles shared between subscriptions.
+- Made the popup more compact and added the Chrome Web Store link to About.
+- Restored macOS executable bits and added GitHub checks and release packaging.
+
 # 0.7.5 — 2026-10-03
 
 - Setup guide split into **Chrome Web Store** and **GitHub installation**, each with separate Windows and macOS steps and the correct command paths.

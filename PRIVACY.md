@@ -2,7 +2,7 @@
 
 [فارسی](PRIVACY.fa.md)
 
-Version 0.7.5 · Updated: 2026-10-03
+Version 0.7.6 · Updated: 2026-11-30
 
 ## Purpose and scope
 
@@ -16,7 +16,7 @@ The split tunneling switch and direct-site domain list are also stored locally. 
 
 ## Network connections
 
-Subscriptions are fetched only when you add or refresh them and grant access to the requested domain, using the direct HTTPS URL you provide. The provider receives the network address and request, including any token in the URL. While connected, browser traffic goes through the local core to your selected proxy server. Its operator may see connection metadata and destinations and, for unencrypted traffic, content. Protection depends on your configuration, protocol and provider. The extension does not read page content, cookies or Chrome history through browser APIs and does not record browsing history for the developer.
+Subscriptions are fetched only when you add or refresh them and grant access to the requested domain, using the direct HTTPS URL you provide. Fallback link-list requests use that same origin. The provider receives the network address and request, including any token in the URL. While connected, browser traffic goes through the local core to your selected proxy server. Its operator may see connection metadata and destinations and, for unencrypted traffic, content. Protection depends on your configuration, protocol and provider. The extension does not read page content, cookies or Chrome history through browser APIs and does not record browsing history for the developer.
 
 ## Automatic tests and core downloads
 
@@ -28,7 +28,7 @@ This version contains no advertising, behavioral analytics or automatic upload o
 
 ## Permissions
 
-proxy applies and clears Chrome proxy settings; nativeMessaging communicates with the companion; storage holds local data and language; privacy requests a restriction on non-proxied WebRTC while connected. Optional HTTPS access is requested for the subscription domain when adding or refreshing it. Subscription content is parsed as configuration data; downloaded JavaScript is not executed.
+The alarms permission checks the status of an active connection locally. The proxy permission applies and clears Chrome proxy settings; nativeMessaging communicates with the companion; storage holds local data and language; privacy requests a restriction on non-proxied WebRTC while connected. Optional HTTPS access is requested for the subscription domain when adding or refreshing it. Subscription content is parsed as configuration data; downloaded JavaScript is not executed.
 
 ## Retention and deletion
 

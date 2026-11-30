@@ -1,3 +1,5 @@
+import { applyHysteriaMask } from "./hysteria.js";
+
 function compact(object) {
   return Object.fromEntries(Object.entries(object).filter(([, value]) => {
     if (value === undefined || value === null || value === "") return false;
@@ -12,7 +14,11 @@ function isObject(value) {
 
 function cloneObject(value) {
   if (!isObject(value)) return {};
-  return JSON.parse(JSON.stringify(value));
+  // Subscription data can carry nested stream settings. Files, secret logs
+  // and outbound references belong to the local host, not to a share link.
+  return JSON.parse(JSON.stringify(value, (key, entry) =>
+    /^(?:__proto__|constructor|certificateFile|keyFile|masterKeyLog|dialerProxy)$/i.test(key) ? undefined : entry
+  ));
 }
 
 function splitComma(value, fallback = []) {
@@ -40,6 +46,12 @@ function buildRawSettings(profile) {
 
 function buildFinalMask(profile) {
   const finalmask = cloneObject(profile.finalMask);
+  for (const layer of ["tcp", "udp"]) {
+    if (Array.isArray(finalmask[layer])) {
+      finalmask[layer] = finalmask[layer].filter(mask => mask?.type?.toLowerCase() !== "filter");
+    }
+  }
+  if (profile.protocol === "hysteria") return applyHysteriaMask(finalmask, profile.hysteria);
   if (profile.transport !== "mkcp") return finalmask;
 
   const udp = Array.isArray(finalmask.udp) ? [...finalmask.udp] : [];
@@ -62,6 +74,22 @@ function buildFinalMask(profile) {
   }
   if (udp.length) finalmask.udp = udp;
   return finalmask;
+}
+
+function normalizeCertificatePins(value) {
+  return splitComma(value).map(pin => {
+    const hex = pin.replace(/:/g, "");
+    if (/^[a-f0-9]{64}$/i.test(hex)) return hex.toLowerCase();
+    try {
+      const decoded = atob(pin.replace(/-/g, "+").replace(/_/g, "/"));
+      if (decoded.length === 32) {
+        return Array.from(decoded, byte => byte.charCodeAt(0).toString(16).padStart(2, "0")).join("");
+      }
+    } catch {
+      // Report the validation error below without exposing the original link.
+    }
+    throw new Error("پین SHA-256 گواهی TLS معتبر نیست.");
+  }).join(",");
 }
 
 function buildXhttpSettings(profile) {
@@ -131,6 +159,12 @@ function buildStreamSettings(profile) {
     });
   } else if (profile.transport === "xhttp") {
     stream.xhttpSettings = buildXhttpSettings(profile);
+  } else if (profile.transport === "hysteria") {
+    stream.hysteriaSettings = {
+      version: 2,
+      auth: profile.hysteria.auth,
+      udpIdleTimeout: profile.hysteria.udpIdleTimeout
+    };
   } else if (profile.transport === "mkcp") {
     stream.kcpSettings = compact({
       mtu: profile.mtu || 1350,
@@ -145,10 +179,13 @@ function buildStreamSettings(profile) {
   }
 
   if (profile.security === "tls") {
+    const pins = normalizeCertificatePins(profile.pinnedPeerCertSha256);
+    if (profile.allowInsecure && !pins) {
+      throw new Error("هستهٔ جدید Xray گزینهٔ allowInsecure را ندارد؛ پین SHA-256 گواهی را از ارائه‌دهنده بگیرید یا لینک TLS معتبر وارد کنید.");
+    }
     stream.tlsSettings = compact({
       serverName: profile.serverName,
       verifyPeerCertByName: profile.verifyPeerCertByName,
-      allowInsecure: Boolean(profile.allowInsecure),
       fingerprint: profile.fingerprint,
       alpn: profile.alpn,
       minVersion: profile.minVersion,
@@ -156,9 +193,10 @@ function buildStreamSettings(profile) {
       cipherSuites: profile.cipherSuites,
       disableSystemRoot: Boolean(profile.disableSystemRoot),
       enableSessionResumption: Boolean(profile.enableSessionResumption),
-      pinnedPeerCertSha256: profile.pinnedPeerCertSha256,
+      pinnedPeerCertSha256: pins,
       curvePreferences: profile.curvePreferences,
-      echConfigList: profile.echConfigList
+      echConfigList: profile.echConfigList,
+      useSystemCA: profile.useSystemCA
     });
   } else if (profile.security === "reality") {
     stream.realitySettings = compact({
@@ -206,7 +244,9 @@ export function buildOutbound(profile) {
       }]
     };
   } else if (profile.protocol === "trojan") {
-    settings = compact({ address: profile.address, port: profile.port, password: profile.password });
+    settings = { servers: [{ address: profile.address, port: profile.port, password: profile.password }] };
+  } else if (profile.protocol === "hysteria") {
+    settings = { address: profile.address, port: Number(profile.port), version: 2 };
   } else if (profile.protocol === "shadowsocks") {
     settings = {
       servers: [{

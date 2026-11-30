@@ -144,9 +144,9 @@ function renderProfiles() {
     name.dir = "auto";
     const meta = document.createElement("span");
     meta.className = "item-meta server-meta";
-    const labels = { vless: "VLESS", vmess: "VMess", shadowsocks: "Shadowsocks", trojan: "Trojan", reality: "Reality", tls: "TLS", tcp: "TCP", raw: "TCP", ws: "WebSocket", websocket: "WebSocket", grpc: "gRPC", xhttp: "XHTTP", httpupgrade: "HTTPUpgrade" };
+    const labels = { vless: "VLESS", vmess: "VMess", shadowsocks: "Shadowsocks", trojan: "Trojan", hysteria: "Hysteria2", reality: "Reality", tls: "TLS", tcp: "TCP", raw: "TCP", ws: "WebSocket", websocket: "WebSocket", grpc: "gRPC", xhttp: "XHTTP", httpupgrade: "HTTPUpgrade" };
     const display = (value) => labels[String(value).toLowerCase()] || String(value).toUpperCase();
-    meta.textContent = [display(profile.protocol || ""), profile.security && profile.security !== "none" ? display(profile.security) : "", display(profile.transport || "tcp")].filter(Boolean).join(" · ");
+    meta.textContent = [display(profile.protocol || ""), profile.security && profile.security !== "none" ? display(profile.security) : "", profile.protocol === "hysteria" ? "QUIC" : display(profile.transport || "tcp")].filter(Boolean).join(" · ");
     meta.title = `${meta.textContent} · ${profile.address}:${profile.port}`;
     const heading = document.createElement("div");
     heading.className = "item-heading";
@@ -270,6 +270,11 @@ function renderConnection() {
 async function checkEngine() {
   try {
     const status = await send("nativeStatus");
+    if (status.connection) {
+      state.connection = status.connection;
+      renderConnection();
+      paintSelection();
+    }
     const description = status.version || (status.running ? t("Xray در حال اجرا") : t("Xray آماده"));
     $("#engineStatus").textContent = description.split("\n")[0];
     $("#engineStatus").title = description;
@@ -280,6 +285,14 @@ async function checkEngine() {
     $("#engineHelpButton").classList.remove("hidden");
   }
 }
+
+chrome.storage.onChanged?.addListener((changes, area) => {
+  if (area === "local" && changes.connection?.newValue) {
+    state.connection = changes.connection.newValue;
+    renderConnection();
+    paintSelection();
+  }
+});
 
 async function loadState() {
   state = await send("state");

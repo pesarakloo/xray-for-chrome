@@ -8,9 +8,15 @@ export const DEFAULT_STATE = {
   connection: { connected: false, profileId: null, port: 10808, since: null }
 };
 
+export function profileWithSources(profile) {
+  const { sourceId, ...entry } = profile;
+  const sourceIds = Array.isArray(entry.sourceIds) ? entry.sourceIds : sourceId ? [sourceId] : [];
+  return { ...entry, sourceIds, manual: entry.manual ?? (!sourceId && !sourceIds.length) };
+}
+
 export async function readState() {
   const stored = await chrome.storage.local.get(null);
-  const profiles = Array.isArray(stored.profiles) ? stored.profiles : [];
+  const profiles = Array.isArray(stored.profiles) ? stored.profiles.map(profileWithSources) : [];
   const latencies = Object.fromEntries(profiles.flatMap((profile) => {
     const result = stored[`latency:${profile.id}`];
     return result?.kind === "https" && result?.fingerprint === profileFingerprint(profile) ? [[profile.id, result]] : [];

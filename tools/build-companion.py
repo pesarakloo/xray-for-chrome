@@ -16,6 +16,8 @@ import zipfile
 root = Path(__file__).resolve().parents[1]
 package = json.loads((root / 'package.json').read_text(encoding='utf-8'))
 version = package['version']
+core_version_file = root / 'native-hosts/xray-core-version.txt'
+core_version = core_version_file.read_text(encoding='ascii').strip()
 release = root / 'downloads'
 release.mkdir(exist_ok=True)
 
@@ -28,10 +30,8 @@ WINDOWS_README = f"""Xray for Chrome - Windows companion (package v{version})
    It includes -ExtensionId with the actual installed extension ID.
 5. Wait for success, fully close and reopen Chrome, then check the core in Connect.
 
-A fresh install downloads Xray 26.6.27. Normal reinstalls keep an existing core.
-For VLESS Encryption, disconnect, then run the guide's install command with -ForceDownload.
-It installs Xray 26.6.27 (upstream pre-release); restarting Chrome is required.
-Keep -ExtensionId in the command and keep the profile's encryption value unchanged.
+A fresh install or an upgrade from an older core downloads Xray {core_version}.
+Reinstalling keeps a core of that version or newer. Disconnect before upgrading, then restart Chrome.
 Administrator access is not normally required. For a local binary, use -XrayExe.
 To remove the companion, disconnect and run .\\uninstall-windows.cmd from this folder.
 For the full GitHub project instead of this small ZIP, choose GitHub installation
@@ -47,10 +47,7 @@ MACOS_README = f"""Xray for Chrome - macOS companion (package v{version})
    It starts with /bin/zsh ./install.command and includes --extension-id.
 5. Wait for success, quit Chrome with Cmd+Q and reopen it. Check the core in Connect.
 
-Automatic downloads use Xray 25.8.3 for Intel or Apple Silicon, not the latest release.
-For VLESS Encryption, add --xray-version v26.6.27 to the guide's install command.
-This explicitly replaces the core with 26.6.27 (upstream pre-release).
-Do not combine --xray-version with --xray. A normal reinstall restores 25.8.3.
+The installer downloads Xray {core_version} for Intel or Apple Silicon.
 Disconnect first and restart Chrome after installation.
 No sudo or Xcode is needed. For a local binary, add --xray "/path/to/xray".
 To remove the companion, disconnect and run /bin/zsh ./uninstall.command here.
@@ -66,10 +63,8 @@ WINDOWS_README_FA = f"""برنامه مکمل ویندوز Xray for Chrome — �
 ۴. دستور نصب را از آموزش همان افزونه کپی و اینجا اجرا کنید؛ دستور شناسه واقعی افزونه را دارد.
 ۵. پس از پیام موفقیت، Chrome را کامل ببندید و باز کنید و وضعیت هسته را در اتصال ببینید.
 
-نصب تازه Xray 26.6.27 را می‌گیرد؛ نصب مجدد عادی هسته قبلی را حفظ می‌کند.
-برای VLESS Encryption، اتصال را قطع کنید و -ForceDownload را به دستور نصب راهنما اضافه کنید.
-این دستور Xray 26.6.27 (با برچسب Pre-release در پروژه اصلی) را نصب می‌کند؛ Chrome را دوباره باز کنید.
-شناسه -ExtensionId را در دستور نگه دارید و مقدار encryption کانفیگ را تغییر ندهید.
+نصب تازه یا به‌روزرسانی هسته قدیمی، Xray {core_version} را دریافت می‌کند.
+نصب مجدد هسته هم‌نسخه یا جدیدتر را حفظ می‌کند. پیش از به‌روزرسانی اتصال را قطع و پس از نصب Chrome را دوباره باز کنید.
 معمولاً Administrator لازم نیست. برای فایل محلی از -XrayExe استفاده کنید.
 برای حذف، ابتدا اتصال را قطع و .\\uninstall-windows.cmd را از این پوشه اجرا کنید.
 اگر به‌جای این ZIP کوچک پروژه کامل را دارید، مسیر نصب از گیت‌هاب را در راهنما انتخاب کنید.
@@ -84,10 +79,7 @@ MACOS_README_FA = f"""برنامه مکمل مک Xray for Chrome — نسخه ب
 ۴. دستور نصب را از آموزش همان افزونه کپی و اینجا اجرا کنید؛ دستور با /bin/zsh ./install.command شروع می‌شود و --extension-id دارد.
 ۵. پس از موفقیت، Chrome را با Cmd+Q ببندید و باز کنید و وضعیت هسته را در اتصال ببینید.
 
-دانلود خودکار برای Intel و Apple Silicon روی Xray 25.8.3 تنظیم شده است.
-برای VLESS Encryption، گزینه --xray-version v26.6.27 را به دستور نصب راهنما اضافه کنید.
-این دستور هسته را با 26.6.27 (با برچسب Pre-release در پروژه اصلی) جایگزین می‌کند.
---xray-version را با --xray ترکیب نکنید؛ نصب مجدد عادی دوباره 25.8.3 را نصب می‌کند.
+نصب‌کننده Xray {core_version} را برای Intel یا Apple Silicon دریافت می‌کند.
 ابتدا اتصال را قطع کنید و پس از نصب Chrome را دوباره باز کنید.
 به sudo یا Xcode نیاز نیست. برای فایل محلی، --xray "/path/to/xray" را اضافه کنید.
 برای حذف، اتصال را قطع و /bin/zsh ./uninstall.command را اینجا اجرا کنید.
@@ -101,6 +93,7 @@ windows_files = [
     ('README.fa.txt', None, WINDOWS_README_FA, False),
     ('install-windows.cmd', root / 'install-windows.cmd', None, False),
     ('uninstall-windows.cmd', root / 'uninstall-windows.cmd', None, False),
+    ('native-hosts/xray-core-version.txt', core_version_file, None, False),
     ('native-hosts/windows/install.ps1', root / 'native-hosts/windows/install.ps1', None, False),
     ('native-hosts/windows/uninstall.ps1', root / 'native-hosts/windows/uninstall.ps1', None, False),
     ('native-hosts/windows/XrayChromeHost.cs', root / 'native-hosts/windows/XrayChromeHost.cs', None, False),
@@ -109,6 +102,7 @@ mac_dir = root / 'native-hosts/macos'
 macos_files = [
     ('README.txt', None, MACOS_README, False),
     ('README.fa.txt', None, MACOS_README_FA, False),
+    ('xray-core-version.txt', core_version_file, None, False),
     ('install.command', mac_dir / 'install.command', None, True),
     ('uninstall.command', mac_dir / 'uninstall.command', None, True),
     ('XrayChromeHost.command', mac_dir / 'XrayChromeHost.command', None, True),

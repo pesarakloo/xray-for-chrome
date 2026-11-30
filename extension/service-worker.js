@@ -1,12 +1,13 @@
 import { decodeSubscriptionPayload, parseLinkList, profileFingerprint } from "./modules/parser.js";
 import { buildXrayConfig } from "./modules/xray-config.js";
 import { nativeSend } from "./modules/native.js";
-import { DEFAULT_STATE, readState, writeState, writeLatency, removeLatencies } from "./modules/storage.js";
+import { DEFAULT_STATE, profileWithSources, readState, writeState, writeLatency, removeLatencies } from "./modules/storage.js";
 import { LatencyRunner } from "./modules/latency.js";
-import { requireSubscriptionAccess } from "./modules/subscription-access.js";
+import { requireSubscriptionAccess, subscriptionCandidates } from "./modules/subscription-access.js";
 import { parseBypassDomains, chromeProxyConfig } from "./modules/traffic-routing.js";
 
 const latencyRunner = new LatencyRunner({ readState, nativeSend, writeResult: writeLatency });
+const CONNECTION_ALARM = "check-xray-connection";
 let mutationQueue = Promise.resolve();
 function serializeMutation(task) {
   const result = mutationQueue.then(task);
@@ -43,12 +44,30 @@ async function enableChromeProxy(port, routing) {
 }
 
 async function disableChromeProxy() {
-  await chrome.proxy.settings.clear({ scope: "regular" });
   try {
-    await chrome.privacy.network.webRTCIPHandlingPolicy.clear({ scope: "regular" });
-  } catch {
-    // Nothing to restore.
+    await chrome.proxy.settings.clear({ scope: "regular" });
+  } finally {
+    try { await chrome.privacy.network.webRTCIPHandlingPolicy.clear({ scope: "regular" }); }
+    catch { /* The setting may be unavailable on managed Chrome installations. */ }
   }
+}
+
+async function setConnection(connection) {
+  await writeState({ connection });
+  await updateBadge(connection.connected);
+  if (!chrome.alarms) return;
+  if (connection.connected) await chrome.alarms.create(CONNECTION_ALARM, { periodInMinutes: 1 });
+  else await chrome.alarms.clear(CONNECTION_ALARM);
+}
+
+async function clearConnection() {
+  const connection = { ...DEFAULT_STATE.connection };
+  try {
+    await disableChromeProxy();
+  } finally {
+    await setConnection(connection);
+  }
+  return connection;
 }
 
 async function connect(profileId) {
@@ -57,29 +76,31 @@ async function connect(profileId) {
   if (!profile) throw new Error("کانفیگ انتخاب‌شده پیدا نشد.");
   const port = state.connection.port || 10808;
   const config = buildXrayConfig(profile, port);
-  await nativeSend({ action: "start", config, port });
+  await ensureProxyControl();
   try {
-    await enableChromeProxy(port, state.routing);
+    await nativeSend({ action: "start", config, port });
   } catch (error) {
-    await nativeSend({ action: "stop" }).catch(() => {});
+    if (state.connection.connected) await checkNativeStatus().catch(() => {});
     throw error;
   }
-  const connection = { connected: true, profileId, port, since: new Date().toISOString() };
-  await writeState({ connection });
-  await updateBadge(true);
-  return connection;
+  try {
+    await enableChromeProxy(port, state.routing);
+    const connection = { connected: true, profileId, port, since: new Date().toISOString() };
+    await setConnection(connection);
+    return connection;
+  } catch (error) {
+    await nativeSend({ action: "stop" }).catch(() => {});
+    await clearConnection().catch(() => {});
+    throw error;
+  }
 }
 
 async function disconnect() {
-  let proxyError = null;
-  try { await disableChromeProxy(); }
-  catch (error) { proxyError = error; }
-  await nativeSend({ action: "stop" }).catch(() => {});
-  const connection = { ...DEFAULT_STATE.connection };
-  await writeState({ connection });
-  await updateBadge(false);
-  if (proxyError) throw proxyError;
-  return connection;
+  try {
+    return await clearConnection();
+  } finally {
+    await nativeSend({ action: "stop" }).catch(() => {});
+  }
 }
 
 async function saveRouting(message) {
@@ -100,10 +121,17 @@ async function saveRouting(message) {
 
 function mergeProfiles(existing, incoming) {
   const seen = new Map(existing.map((profile) => [profileFingerprint(profile), profile]));
-  for (const profile of incoming) {
+  for (const entry of incoming) {
+    const profile = profileWithSources(entry);
     const fingerprint = profileFingerprint(profile);
     const old = seen.get(fingerprint);
-    seen.set(fingerprint, old ? { ...profile, id: old.id, sourceId: old.sourceId || profile.sourceId } : profile);
+    seen.set(fingerprint, old ? {
+      ...profile,
+      id: old.id,
+      name: old.manual && !profile.manual ? old.name : profile.name,
+      manual: old.manual || profile.manual,
+      sourceIds: [...new Set([...old.sourceIds, ...profile.sourceIds])]
+    } : profile);
   }
   return Array.from(seen.values());
 }
@@ -116,29 +144,61 @@ async function importManual(text) {
   return { added: incoming.length, skipped: errors.length };
 }
 
-async function fetchSubscription(url) {
-  await requireSubscriptionAccess(url);
-  let parsed;
+async function readSubscriptionBody(response) {
+  const reader = response.body?.getReader();
+  if (!reader) return "";
+  const decoder = new TextDecoder();
+  let bytes = 0;
+  let text = "";
   try {
-    parsed = new URL(url);
-  } catch {
-    throw new Error("آدرس سابسکریپشن معتبر نیست.");
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) return text + decoder.decode();
+      bytes += value.byteLength;
+      if (bytes > 5_000_000) {
+        await reader.cancel();
+        throw new Error("حجم سابسکریپشن بیش از حد مجاز است.");
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+  } finally {
+    reader.releaseLock();
   }
+}
+
+async function fetchSubscription(url, subscriptionId) {
+  await requireSubscriptionAccess(url);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 20000);
   try {
-    const response = await fetch(parsed.href, {
-      cache: "no-store",
-      redirect: "error",
-      credentials: "omit",
-      referrerPolicy: "no-referrer",
-      signal: controller.signal,
-      headers: { Accept: "text/plain, application/octet-stream, */*" }
-    });
-    if (!response.ok) throw new Error(`خطای دریافت سابسکریپشن: HTTP ${response.status}`);
-    const text = await response.text();
-    if (text.length > 5_000_000) throw new Error("حجم سابسکریپشن بیش از حد مجاز است.");
-    return { text: decodeSubscriptionPayload(text), userInfo: response.headers.get("subscription-userinfo") || "" };
+    let firstError;
+    for (const candidate of subscriptionCandidates(url)) {
+      const response = await fetch(candidate, {
+        cache: "no-store",
+        redirect: "error",
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+        signal: controller.signal,
+        headers: { Accept: "text/plain, application/octet-stream, */*" }
+      });
+      if (!response.ok) {
+        const error = new Error("خطای دریافت سابسکریپشن: HTTP " + response.status);
+        await response.body?.cancel();
+        if (![404, 406, 415, 422].includes(response.status)) throw error;
+        firstError ??= error;
+        continue;
+      }
+      const text = await readSubscriptionBody(response);
+      try {
+        return {
+          ...parseLinkList(decodeSubscriptionPayload(text), subscriptionId),
+          userInfo: response.headers.get("subscription-userinfo") || ""
+        };
+      } catch (error) {
+        firstError ??= error;
+      }
+    }
+    throw firstError;
   } catch (error) {
     if (error.name === "AbortError") throw new Error("زمان دریافت سابسکریپشن تمام شد.");
     if (error instanceof TypeError) throw new Error("دریافت اشتراک ناموفق بود؛ اتصال شبکه و لینک مستقیم HTTPS بدون تغییر مسیر را بررسی کنید.");
@@ -148,33 +208,36 @@ async function fetchSubscription(url) {
   }
 }
 
-async function refreshSubscription(subscriptionId) {
-  const state = await readState();
-  const subscription = state.subscriptions.find((item) => item.id === subscriptionId);
-  if (!subscription) throw new Error("سابسکریپشن پیدا نشد.");
-  const result = await fetchSubscription(subscription.url);
-  const { profiles: incoming, errors } = parseLinkList(result.text, subscription.id);
-  const oldProfiles = state.profiles.filter((profile) => profile.sourceId === subscription.id);
-  const oldByFingerprint = new Map(oldProfiles.map((profile) => [profileFingerprint(profile), profile]));
-  const refreshed = incoming.map((profile) => {
-    const old = oldByFingerprint.get(profileFingerprint(profile));
-    return old ? { ...profile, id: old.id } : profile;
-  });
-  const refreshedIds = new Set(refreshed.map((profile) => profile.id));
-  if (state.connection.connected && oldProfiles.some((profile) => profile.id === state.connection.profileId) && !refreshedIds.has(state.connection.profileId)) {
+async function storeSubscriptionProfiles(state, profiles, subscriptions) {
+  const remaining = new Set(profiles.map(profile => profile.id));
+  if (state.connection.connected && !remaining.has(state.connection.profileId)) {
     await disconnect();
   }
-  const withoutOld = state.profiles.filter((profile) => profile.sourceId !== subscription.id);
-  const profiles = mergeProfiles(withoutOld, refreshed);
-  const subscriptions = state.subscriptions.map((item) => item.id === subscription.id ? {
-    ...item,
-    updatedAt: new Date().toISOString(),
-    count: incoming.length,
-    userInfo: result.userInfo
-  } : item);
   await writeState({ profiles, subscriptions });
-  await removeLatencies(oldProfiles.filter((profile) => !profiles.some((item) => item.id === profile.id)).map((profile) => profile.id));
-  return { added: incoming.length, skipped: errors.length };
+  await removeLatencies(state.profiles.filter(profile => !remaining.has(profile.id)).map(profile => profile.id));
+}
+
+function excludeSubscription(profile, id) {
+  return { ...profile, sourceIds: profile.sourceIds.filter(sourceId => sourceId !== id) };
+}
+
+async function syncSubscription(state, subscription) {
+  const { profiles: incoming, errors, userInfo } = await fetchSubscription(subscription.url, subscription.id);
+  const kept = state.profiles.map(profile => excludeSubscription(profile, subscription.id));
+  const profiles = mergeProfiles(kept, incoming).filter(profile => profile.manual || profile.sourceIds.length);
+  const count = profiles.filter(profile => profile.sourceIds.includes(subscription.id)).length;
+  const subscriptions = state.subscriptions.map(item => item.id === subscription.id ? {
+    ...item, updatedAt: new Date().toISOString(), count, userInfo
+  } : item);
+  await storeSubscriptionProfiles(state, profiles, subscriptions);
+  return { added: count, skipped: errors.length };
+}
+
+async function refreshSubscription(subscriptionId) {
+  const state = await readState();
+  const subscription = state.subscriptions.find(item => item.id === subscriptionId);
+  if (!subscription) throw new Error("سابسکریپشن پیدا نشد.");
+  return syncSubscription(state, subscription);
 }
 
 async function addSubscription(name, url) {
@@ -184,49 +247,56 @@ async function addSubscription(name, url) {
     throw new Error("این سابسکریپشن قبلاً اضافه شده است.");
   }
   const subscription = { id, name: (name || "Subscription").slice(0, 80), url, updatedAt: null, count: 0 };
-  await writeState({ subscriptions: [...state.subscriptions, subscription] });
-  try {
-    const result = await refreshSubscription(id);
-    return { id, ...result };
-  } catch (error) {
-    await writeState({ subscriptions: state.subscriptions });
-    throw error;
-  }
+  const result = await syncSubscription({ ...state, subscriptions: [...state.subscriptions, subscription] }, subscription);
+  return { id, ...result };
 }
 
 async function deleteSubscription(id) {
   const state = await readState();
-  const removedIds = new Set(state.profiles.filter((profile) => profile.sourceId === id).map((profile) => profile.id));
-  if (state.connection.connected && removedIds.has(state.connection.profileId)) await disconnect();
-  await writeState({
-    subscriptions: state.subscriptions.filter((item) => item.id !== id),
-    profiles: state.profiles.filter((profile) => profile.sourceId !== id)
-  });
-  await removeLatencies([...removedIds]);
+  const profiles = state.profiles.map(profile => excludeSubscription(profile, id))
+    .filter(profile => profile.manual || profile.sourceIds.length);
+  await storeSubscriptionProfiles(state, profiles, state.subscriptions.filter(item => item.id !== id));
 }
 
 async function deleteProfile(id) {
   const state = await readState();
-  if (state.connection.connected && state.connection.profileId === id) await disconnect();
-  await writeState({ profiles: state.profiles.filter((profile) => profile.id !== id) });
-  await removeLatencies([id]);
+  const removed = state.profiles.find(profile => profile.id === id);
+  if (!removed) return;
+  const profiles = state.profiles.filter(profile => profile.id !== id);
+  const subscriptions = state.subscriptions.map(item => removed.sourceIds.includes(item.id)
+    ? { ...item, count: profiles.filter(profile => profile.sourceIds.includes(item.id)).length }
+    : item);
+  await storeSubscriptionProfiles(state, profiles, subscriptions);
+}
+
+async function checkNativeStatus(restore = false) {
+  const { connection, routing } = await readState();
+  try {
+    const status = await nativeSend({ action: "status" }, 5000);
+    if (connection.connected) {
+      if (!status.running || (status.port && status.port !== connection.port)) {
+        return { ...status, connection: await clearConnection() };
+      }
+      if (restore) {
+        await enableChromeProxy(connection.port, routing);
+        await setConnection(connection);
+      } else {
+        const proxy = await chrome.proxy.settings.get({ incognito: false });
+        if (["controlled_by_other_extensions", "not_controllable"].includes(proxy.levelOfControl)) {
+          return { ...status, connection: await clearConnection() };
+        }
+      }
+    }
+    return { ...status, connection };
+  } catch (error) {
+    if (connection.connected) await clearConnection().catch(() => {});
+    throw error;
+  }
 }
 
 async function reconcile() {
-  const state = await readState();
-  if (!state.connection.connected) return updateBadge(false);
-  try {
-    const status = await nativeSend({ action: "status" });
-    if (!status.running) await disconnect();
-    else {
-      await enableChromeProxy(state.connection.port, state.routing);
-      await updateBadge(true);
-    }
-  } catch {
-    await disableChromeProxy().catch(() => {});
-    await writeState({ connection: { ...DEFAULT_STATE.connection } });
-    await updateBadge(false);
-  }
+  if ((await readState()).connection.connected) await checkNativeStatus(true).catch(() => {});
+  else await updateBadge(false);
 }
 
 async function handleMessage(message) {
@@ -243,14 +313,14 @@ async function handleMessage(message) {
     case "refreshSubscription": return refreshSubscription(message.id);
     case "deleteSubscription": await deleteSubscription(message.id); return { ok: true };
     case "deleteProfile": await deleteProfile(message.id); return { ok: true };
-    case "nativeStatus": return nativeSend({ action: "status" });
+    case "nativeStatus": return checkNativeStatus();
     case "logs": return nativeSend({ action: "logs" });
     default: throw new Error("درخواست افزونه شناخته نشد.");
   }
 }
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  const mutations = ["connect", "disconnect", "saveRouting", "importManual", "addSubscription", "refreshSubscription", "deleteSubscription", "deleteProfile"];
+  const mutations = ["connect", "disconnect", "saveRouting", "importManual", "addSubscription", "refreshSubscription", "deleteSubscription", "deleteProfile", "nativeStatus"];
   const task = () => handleMessage(message);
   (mutations.includes(message?.action) ? serializeMutation(task) : task())
     .then((data) => sendResponse({ ok: true, data }))
@@ -260,4 +330,12 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 
 chrome.runtime.onInstalled.addListener(() => serializeMutation(reconcile));
 chrome.runtime.onStartup.addListener(() => serializeMutation(reconcile));
+chrome.alarms?.onAlarm.addListener(alarm => {
+  if (alarm.name === CONNECTION_ALARM) {
+    serializeMutation(async () => {
+      if ((await readState()).connection.connected) await checkNativeStatus().catch(() => {});
+      else await chrome.alarms.clear(CONNECTION_ALARM);
+    });
+  }
+});
 serializeMutation(reconcile);

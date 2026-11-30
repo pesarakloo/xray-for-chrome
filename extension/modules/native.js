@@ -1,8 +1,10 @@
 export const HOST_NAME = "com.anicloud.xray_chrome";
 
-export function nativeSend(message) {
+export function nativeSend(message, timeoutMs = 0) {
   return new Promise((resolve, reject) => {
+    const timeout = timeoutMs ? setTimeout(() => reject(new Error("برنامه همراه در مهلت مقرر پاسخ نداد.")), timeoutMs) : null;
     chrome.runtime.sendNativeMessage(HOST_NAME, message, (response) => {
+      clearTimeout(timeout);
       if (chrome.runtime.lastError) {
         reject(new Error("برنامه همراه پیدا نشد. نصب‌کننده‌ی سیستم‌عامل خود را از پوشه native-hosts اجرا و Chrome را دوباره باز کنید."));
         return;

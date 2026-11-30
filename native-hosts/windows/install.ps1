@@ -30,6 +30,8 @@ $InstalledXrayPath = Join-Path $XrayDir "xray.exe"
 $RuntimeDir = Join-Path $InstallDir "runtime"
 $LogsDir = Join-Path $InstallDir "logs"
 $SourceDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$PinnedXrayVersion = (Get-Content -Raw -LiteralPath (Join-Path $SourceDir "..\xray-core-version.txt")).Trim()
+if ($PinnedXrayVersion -notmatch "^v[0-9]+\.[0-9]+\.[0-9]+$") { throw "Invalid packaged Xray version." }
 $HostSource = Join-Path $SourceDir "XrayChromeHost.cs"
 $HostExe = Join-Path $HostDir "XrayChromeHost.exe"
 $ManifestPath = Join-Path $HostDir "$HostName.json"
@@ -52,7 +54,8 @@ function Stop-InstalledXray {
     try {
         $State = Get-Content -Raw -LiteralPath $StatePath | ConvertFrom-Json
         $Process = Get-Process -Id ([int]$State.pid) -ErrorAction Stop
-        if ($Process.ProcessName -eq "xray") {
+        if ($Process.ProcessName -eq "xray" -and $State.startTicks -and
+            [Math]::Abs($Process.StartTime.ToUniversalTime().Ticks - [long]$State.startTicks) -lt [TimeSpan]::FromSeconds(3).Ticks) {
             Stop-Process -Id $Process.Id -Force -ErrorAction SilentlyContinue
             $Process.WaitForExit(3000)
         }
@@ -78,17 +81,17 @@ function Install-XrayFromPath([string]$Path) {
 }
 
 function Download-OfficialXray {
-    Write-Host "Fetching Xray v26.6.27 metadata from api.github.com (timeout: $MetadataTimeoutSec seconds)..." -ForegroundColor Cyan
+    Write-Host "Fetching Xray $PinnedXrayVersion metadata from api.github.com (timeout: $MetadataTimeoutSec seconds)..." -ForegroundColor Cyan
     $Headers = @{ "User-Agent" = "XrayChromeInstaller/0.5.0"; "Accept" = "application/vnd.github+json" }
     try {
-        $Releases = @(Invoke-RestMethod -UseBasicParsing -Uri "https://api.github.com/repos/XTLS/Xray-core/releases/tags/v26.6.27" -Headers $Headers -TimeoutSec $MetadataTimeoutSec -ErrorAction Stop)
+        $Releases = @(Invoke-RestMethod -UseBasicParsing -Uri "https://api.github.com/repos/XTLS/Xray-core/releases/tags/$PinnedXrayVersion" -Headers $Headers -TimeoutSec $MetadataTimeoutSec -ErrorAction Stop)
     }
     catch {
         throw ("Could not read the official Xray release from GitHub. Check access to api.github.com, or install offline with -XrayExe and the path to an official xray.exe. Details: " + $_.Exception.Message)
     }
-    $Candidates = @($Releases | Where-Object { -not $_.draft })
+    $Candidates = @($Releases | Where-Object { -not $_.draft -and $_.tag_name -eq $PinnedXrayVersion })
     if ($StableOnly) { $Candidates = @($Candidates | Where-Object { -not $_.prerelease }) }
-    if ($Candidates.Count -eq 0) { throw "Xray v26.6.27 is marked pre-release. Omit -StableOnly, or provide a stable local core with -XrayExe." }
+    if ($Candidates.Count -eq 0) { throw "The pinned official Xray release is unavailable." }
 
     $NativeArchitecture = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
     if ($NativeArchitecture -eq "ARM64") { $Architecture = "arm64-v8a" }
@@ -101,7 +104,11 @@ function Download-OfficialXray {
         $Match = @($Candidate.assets | Where-Object { $_.name -eq $AssetName } | Select-Object -First 1)
         if ($Match.Count -gt 0) { $Release = $Candidate; $Asset = $Match[0]; break }
     }
-    if ($null -eq $Asset) { throw "$AssetName was not found in recent official releases." }
+    if ($null -eq $Asset) { throw "$AssetName was not found in $PinnedXrayVersion." }
+    $ExpectedUrl = "https://github.com/XTLS/Xray-core/releases/download/$PinnedXrayVersion/$AssetName"
+    if ($Asset.browser_download_url -cne $ExpectedUrl -or $Asset.digest -notmatch "^sha256:[0-9a-fA-F]{64}$") {
+        throw "The official Xray asset URL or SHA-256 digest is invalid."
+    }
 
     $TempDir = Join-Path ([IO.Path]::GetTempPath()) ("xray-chrome-" + [Guid]::NewGuid().ToString("N"))
     New-Item -ItemType Directory -Path $TempDir -Force | Out-Null
@@ -115,11 +122,9 @@ function Download-OfficialXray {
             throw ("Xray download failed. Check access to GitHub, increase -DownloadTimeoutSec for a slow connection, or install offline with -XrayExe. Details: " + $_.Exception.Message)
         }
         Write-Host "Checking and extracting the downloaded archive..." -ForegroundColor Cyan
-        if ($Asset.digest -and $Asset.digest.StartsWith("sha256:")) {
-            $Expected = $Asset.digest.Substring(7).ToLowerInvariant()
-            $Actual = (Get-FileHash -Algorithm SHA256 -LiteralPath $Archive).Hash.ToLowerInvariant()
-            if ($Expected -ne $Actual) { throw "The Xray SHA-256 digest does not match the published digest." }
-        }
+        $Expected = $Asset.digest.Substring(7).ToLowerInvariant()
+        $Actual = (Get-FileHash -Algorithm SHA256 -LiteralPath $Archive).Hash.ToLowerInvariant()
+        if ($Expected -ne $Actual) { throw "The Xray SHA-256 digest does not match the published digest." }
         $Extracted = Join-Path $TempDir "unzipped"
         Expand-Archive -LiteralPath $Archive -DestinationPath $Extracted -Force
         $DownloadedExe = Get-ChildItem -Path $Extracted -Filter "xray.exe" -Recurse | Select-Object -First 1
@@ -152,6 +157,15 @@ $ExistingXrayAvailable = Test-Path -LiteralPath $InstalledXrayPath -PathType Lea
 if ($ExistingXrayAvailable) {
     $ExistingXrayAvailable = (Get-Item -LiteralPath $InstalledXrayPath).Length -gt 0
 }
+$ExistingXrayCurrent = $false
+if ($ExistingXrayAvailable -and -not $XrayExe -and -not $ForceDownload -and -not $SkipDownload) {
+    try {
+        $VersionLine = (& $InstalledXrayPath version | Select-Object -First 1)
+        if ($VersionLine -match "^Xray\s+([0-9]+\.[0-9]+\.[0-9]+)(?:\s|$)") {
+            $ExistingXrayCurrent = [version]$Matches[1] -ge [version]($PinnedXrayVersion.Substring(1))
+        }
+    } catch { }
+}
 
 if ($XrayExe) {
     Install-XrayFromPath $XrayExe
@@ -159,9 +173,8 @@ if ($XrayExe) {
     Download-OfficialXray
 } elseif (Test-Path -LiteralPath (Join-Path $SourceDir "runtime\xray.exe") -PathType Leaf) {
     Install-XrayFromPath (Join-Path $SourceDir "runtime\xray.exe")
-} elseif ($ExistingXrayAvailable) {
+} elseif ($ExistingXrayCurrent -or ($ExistingXrayAvailable -and $SkipDownload)) {
     Write-Host "Keeping the installed Xray unchanged. No download is needed." -ForegroundColor Green
-    Write-Host "For VLESS Encryption, use the updated Setup guide's upgrade command (-ForceDownload) to install v26.6.27."
 } elseif ($SkipDownload) {
     throw "No installed xray.exe was found. Run without -SkipDownload, or provide a local file with -XrayExe."
 } else {

@@ -1,7 +1,7 @@
 ObjC.import("Foundation");
 
 function run(argv) {
-  if (argv.length < 2) throw new Error("usage: ResolveRelease.js <release.json> <asset-name> [v25.8.3]");
+  if (argv.length < 3) throw new Error("usage: ResolveRelease.js <release.json> <asset-name> <version-tag>");
   var error = Ref();
   var text = $.NSString.stringWithContentsOfFileEncodingError(
     argv[0],
@@ -11,7 +11,7 @@ function run(argv) {
   if (!text) throw new Error("release metadata could not be read");
   var metadata = JSON.parse(ObjC.unwrap(text));
   var releases = Array.isArray(metadata) ? metadata : [metadata];
-  var expectedTag = argv[2] || "v25.8.3";
+  var expectedTag = argv[2];
   if (!/^v[0-9]+\.[0-9]+\.[0-9]+$/.test(expectedTag)) throw new Error("invalid official Xray release tag");
   for (var i = 0; i < releases.length; i += 1) {
     var release = releases[i];

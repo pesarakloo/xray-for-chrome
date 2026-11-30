@@ -22,7 +22,7 @@ test('worker enforces host permission, HTTPS, bounded failures and no cookie for
     const send = message => new Promise(resolve => handler(message, { id: 'test' }, resolve));
     let result = await send({ action: 'addSubscription', url: 'https://sub.example/token', name: 'Test' });
     assert.equal(result.ok, false); assert.match(result.error, /مجوز/);
-    assert.equal(fetched.length, 0); assert.equal(stored.subscriptions.length, 0);
+    assert.equal(fetched.length, 0); assert.equal((stored.subscriptions || []).length, 0);
     granted = true;
     result = await send({ action: 'addSubscription', url: 'http://sub.example/token' });
     assert.equal(result.ok, false); assert.match(result.error, /https/); assert.equal(fetched.length, 0);

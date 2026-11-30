@@ -143,22 +143,22 @@ handle_start() {
 
   /bin/mkdir -p "$RUNTIME_DIR" "$LOGS_DIR"
   /bin/chmod 700 "$RUNTIME_DIR" "$LOGS_DIR"
-  stop_owned
 
   /usr/bin/plutil -extract config json -o "$CONFIG_TEMP" "$REQUEST_PATH" >/dev/null 2>&1 || respond_error "کانفیگ Xray دریافت نشد."
   /usr/bin/plutil -replace log.loglevel -string warning "$CONFIG_TEMP" >/dev/null 2>&1 || true
   /usr/bin/plutil -remove log.error "$CONFIG_TEMP" >/dev/null 2>&1 || true
   /usr/bin/plutil -insert log.error -string "$ERROR_LOG" "$CONFIG_TEMP" >/dev/null 2>&1 || respond_error "ثبت مسیر گزارش Xray ناموفق بود."
-  /bin/cp "$CONFIG_TEMP" "$CONFIG_PATH"
-  /bin/chmod 600 "$CONFIG_PATH"
-
   local validation_path="$TMP_DIR/validation.log"
-  "$XRAY_BIN" run -test -c "$CONFIG_PATH" >"$validation_path" 2>&1
+  "$XRAY_BIN" run -test -c "$CONFIG_TEMP" >"$validation_path" 2>&1
   local validation_status=$?
   if (( validation_status != 0 )); then
     local validation="$(/usr/bin/tail -c 900 "$validation_path" 2>/dev/null)"
     respond_error "کانفیگ توسط Xray رد شد: $validation"
   fi
+
+  stop_owned
+  /bin/cp "$CONFIG_TEMP" "$CONFIG_PATH"
+  /bin/chmod 600 "$CONFIG_PATH"
 
   /usr/bin/nohup "$XRAY_BIN" run -c "$CONFIG_PATH" </dev/null >/dev/null 2>&1 &
   local xray_pid=$!

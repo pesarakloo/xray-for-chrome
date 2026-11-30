@@ -267,8 +267,6 @@ namespace XrayChromeHost
 
             Directory.CreateDirectory(RuntimeDir);
             Directory.CreateDirectory(LogsDir);
-            StopOwnedProcess();
-
             Dictionary<string, object> config = configObject as Dictionary<string, object>;
             if (config == null) return Fail("ساختار کانفیگ Xray معتبر نیست.");
             config["log"] = new Dictionary<string, object>
@@ -276,10 +274,19 @@ namespace XrayChromeHost
                 { "loglevel", "warning" },
                 { "error", ErrorLogPath.Replace("\\", "/") }
             };
-            File.WriteAllText(ConfigPath, Json.Serialize(config), new UTF8Encoding(false));
-
-            string testError = ValidateConfig();
-            if (!String.IsNullOrEmpty(testError)) return Fail("کانفیگ توسط Xray رد شد: " + testError);
+            string candidatePath = Path.Combine(RuntimeDir, "candidate-" + Guid.NewGuid().ToString("N") + ".json");
+            try
+            {
+                File.WriteAllText(candidatePath, Json.Serialize(config), new UTF8Encoding(false));
+                string testError = ValidateConfig(candidatePath);
+                if (!String.IsNullOrEmpty(testError)) return Fail("کانفیگ توسط Xray رد شد: " + testError);
+                StopOwnedProcess();
+                File.Copy(candidatePath, ConfigPath, true);
+            }
+            finally
+            {
+                try { File.Delete(candidatePath); } catch { }
+            }
 
             Process process = StartDetachedXray();
             Thread.Sleep(850);
@@ -326,12 +333,12 @@ namespace XrayChromeHost
             return process;
         }
 
-        private static string ValidateConfig()
+        private static string ValidateConfig(string path)
         {
             ProcessStartInfo info = new ProcessStartInfo
             {
                 FileName = XrayExe,
-                Arguments = "run -test -c \"" + ConfigPath + "\"",
+                Arguments = "run -test -c \"" + path + "\"",
                 WorkingDirectory = Path.GetDirectoryName(XrayExe),
                 UseShellExecute = false,
                 RedirectStandardOutput = true,

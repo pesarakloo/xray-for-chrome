@@ -18,21 +18,22 @@ test('all four setup routes use the right layout and the actual installed extens
   assert.throws(()=>setupCommand('unknown','macos','install',id));
 });
 
+const coreVersion=(await readFile(new URL('../native-hosts/xray-core-version.txt',import.meta.url),'utf8')).trim();
 const resolver=await readFile(new URL('../native-hosts/macos/ResolveRelease.js',import.meta.url),'utf8');
 function resolveRelease(data,name='Xray-macos-arm64-v8a.zip'){
  const context=vm.createContext({Ref:()=>({}),ObjC:{import(){},unwrap:v=>v},$:{NSUTF8StringEncoding:4,NSString:{stringWithContentsOfFileEncodingError:()=>JSON.stringify(data)}}});
- vm.runInContext(resolver,context);return context.run(['release.json',name,'v25.8.3']);
+ vm.runInContext(resolver,context);return context.run(['release.json',name,coreVersion]);
 }
 const release=(tag,name='Xray-macos-arm64-v8a.zip',digest)=>({tag_name:tag,assets:[{name,browser_download_url:`https://github.com/XTLS/Xray-core/releases/download/${tag}/${name}`,digest}]});
-test('Mac metadata resolves only 25.8.3 for both architectures and keeps empty-digest TSV fields',()=>{
+test('Mac metadata resolves only the pinned core for both architectures and keeps empty-digest TSV fields',()=>{
  for(const name of ['Xray-macos-arm64-v8a.zip','Xray-macos-64.zip']){
-  assert.equal(resolveRelease(release('v25.8.3',name),name),`https://github.com/XTLS/Xray-core/releases/download/v25.8.3/${name}\t-\tv25.8.3`);
+  assert.equal(resolveRelease(release(coreVersion,name),name),`https://github.com/XTLS/Xray-core/releases/download/${coreVersion}/${name}\t-\t${coreVersion}`);
  }
  const digest='sha256:'+'a'.repeat(64);
- assert.ok(resolveRelease([release('v26.1.1'),release('v25.8.3','Xray-macos-arm64-v8a.zip',digest)]).includes(digest));
+ assert.ok(resolveRelease([release('v26.1.1'),release(coreVersion,'Xray-macos-arm64-v8a.zip',digest)]).includes(digest));
  assert.throws(()=>resolveRelease(release('v26.1.1')));
  assert.throws(()=>resolveRelease({message:'API rate limit exceeded'}));
- const malicious=release('v25.8.3');malicious.assets[0].browser_download_url='https://example.com/asset.zip';
+ const malicious=release(coreVersion);malicious.assets[0].browser_download_url='https://example.com/asset.zip';
  assert.throws(()=>resolveRelease(malicious));
- assert.throws(()=>resolveRelease(release('v25.8.3','Xray-macos-arm64-v8a.zip','invalid')));
+ assert.throws(()=>resolveRelease(release(coreVersion,'Xray-macos-arm64-v8a.zip','invalid')));
 });

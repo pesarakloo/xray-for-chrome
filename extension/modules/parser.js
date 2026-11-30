@@ -1,4 +1,6 @@
-const SUPPORTED_PROTOCOLS = new Set(["vless", "vmess", "ss", "trojan"]);
+import { hysteriaUrl, readHysteriaParameters } from "./hysteria.js";
+
+const SUPPORTED_PROTOCOLS = new Set(["vless", "vmess", "ss", "trojan", "hysteria2", "hy2"]);
 
 function makeId() {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
@@ -6,7 +8,7 @@ function makeId() {
 }
 
 function normalizeBase64(input) {
-  const normalized = String(input).trim().replace(/-/g, "+").replace(/_/g, "/");
+  const normalized = String(input).replace(/\s/g, "").replace(/-/g, "+").replace(/_/g, "/");
   return normalized + "=".repeat((4 - (normalized.length % 4)) % 4);
 }
 
@@ -134,9 +136,12 @@ function mapTransport(value) {
     http: "xhttp",
     h2: "xhttp",
     kcp: "mkcp",
-    mkcp: "mkcp"
+    mkcp: "mkcp",
+    hysteria: "hysteria",
+    hysteria2: "hysteria",
+    hy2: "hysteria"
   };
-  if (!aliases[transport]) {
+  if (!Object.hasOwn(aliases, transport)) {
     throw new Error(`ترنسپورت «${transport}» فعلاً پشتیبانی نمی‌شود.`);
   }
   return aliases[transport];
@@ -158,10 +163,11 @@ function commonFromParams(q, address, port, defaultSecurity = "none") {
     allowInsecure: toBoolean(firstValue(q, "allowInsecure", "insecure")),
     echConfigList: firstValue(q, "ech", "echConfigList"),
     verifyPeerCertByName: firstValue(q, "vcn", "verifyPeerCertByName"),
-    pinnedPeerCertSha256: firstValue(q, "pcs", "pinSHA256", "pinnedPeerCertSha256"),
+    pinnedPeerCertSha256: firstValue(q, "pcs", "pinSHA256", "pinnedPeerCertSha256", "pinSha256"),
     minVersion: q.get("minVersion") || "",
     maxVersion: q.get("maxVersion") || "",
-    cipherSuites: q.get("cipherSuites") || "",
+    cipherSuites: firstValue(q, "cs", "cipherSuites"),
+    ...(toBoolean(q.get("useSystemCA")) ? { useSystemCA: true } : {}),
     disableSystemRoot: toBoolean(q.get("disableSystemRoot")),
     enableSessionResumption: toBoolean(q.get("enableSessionResumption")),
     curvePreferences: splitList(q.get("curvePreferences")),
@@ -188,7 +194,7 @@ function commonFromParams(q, address, port, defaultSecurity = "none") {
 }
 
 function commonFromUrl(url, defaultSecurity = "none") {
-  return commonFromParams(url.searchParams, url.hostname, url.port, defaultSecurity);
+  return commonFromParams(url.searchParams, url.hostname.replace(/^\[|\]$/g, ""), url.port, defaultSecurity);
 }
 
 function finalizeProfile(profile, name, raw, sourceId) {
@@ -201,6 +207,9 @@ function finalizeProfile(profile, name, raw, sourceId) {
   }
   if (!["none", "tls", "reality"].includes(profile.security)) {
     throw new Error(`امنیت «${profile.security}» پشتیبانی نمی‌شود.`);
+  }
+  if (profile.transport === "hysteria" && profile.protocol !== "hysteria") {
+    throw new Error("ترنسپورت Hysteria2 فقط برای لینک Hysteria2 قابل استفاده است.");
   }
   if (profile.security === "reality" && !profile.realityPassword) {
     throw new Error("کلید عمومی REALITY در لینک وجود ندارد.");
@@ -222,6 +231,28 @@ function finalizeProfile(profile, name, raw, sourceId) {
     sourceId: sourceId || null,
     updatedAt: new Date().toISOString()
   };
+}
+
+function parseHysteria(raw, sourceId) {
+  let endpoint;
+  try { endpoint = hysteriaUrl(raw); }
+  catch (error) {
+    if (error instanceof TypeError) throw new Error("ساختار لینک معتبر نیست.");
+    throw error;
+  }
+  const { url, hopPorts } = endpoint;
+  const common = commonFromUrl(url, "tls");
+  if (common.security !== "tls" || !["raw", "hysteria"].includes(common.transport)) {
+    throw new Error("Hysteria2 به TLS و ترنسپورت Hysteria نیاز دارد.");
+  }
+  const profile = {
+    ...common,
+    protocol: "hysteria",
+    transport: "hysteria",
+    alpn: common.alpn.length ? common.alpn : ["h3"],
+    hysteria: readHysteriaParameters(url, hopPorts)
+  };
+  return finalizeProfile(profile, safeDecode(url.hash.slice(1)), raw, sourceId);
 }
 
 function parseStandardUrl(raw, sourceId) {
@@ -294,7 +325,7 @@ function parseVmess(raw, sourceId) {
 }
 
 function parseHostPort(value) {
-  const input = value.trim();
+  const input = value.trim().replace(/\/$/, "");
   if (input.startsWith("[")) {
     const end = input.indexOf("]");
     if (end < 0 || input[end + 1] !== ":") throw new Error("آدرس IPv6 معتبر نیست.");
@@ -363,15 +394,16 @@ export function parseProfileLink(input, sourceId = null) {
   const raw = String(input || "").trim();
   const protocol = raw.split(":", 1)[0].toLowerCase();
   if (!SUPPORTED_PROTOCOLS.has(protocol)) {
-    throw new Error("فقط لینک‌های VLESS، VMess، Shadowsocks و Trojan پذیرفته می‌شوند.");
+    throw new Error("فقط لینک‌های VLESS، VMess، Shadowsocks، Trojan و Hysteria2 پذیرفته می‌شوند.");
   }
   if (protocol === "vmess") return parseVmess(raw, sourceId);
   if (protocol === "ss") return parseSs(raw, sourceId);
+  if (["hysteria2", "hy2"].includes(protocol)) return parseHysteria(raw, sourceId);
   return parseStandardUrl(raw, sourceId);
 }
 
 function looksLikeLinks(text) {
-  return /(^|\s)(vless|vmess|ss|trojan):\/\//i.test(text);
+  return /(?:^|[\r\n])\s*(?:vless|vmess|ss|trojan|hysteria2|hy2):\/\//i.test(text.replace(/\\n/g, "\n"));
 }
 
 export function decodeSubscriptionPayload(payload) {
@@ -391,7 +423,7 @@ export function parseLinkList(payload, sourceId = null) {
   const errors = [];
   const profiles = [];
   const links = String(payload || "").replace(/\\n/g, "\n")
-    .split(/\r?\n/)
+    .split(/\r\n?|\n/)
     .map((line) => line.trim())
     .filter((line) => line && !line.startsWith("#"));
   for (const link of links) {
@@ -408,7 +440,7 @@ export function parseLinkList(payload, sourceId = null) {
 }
 
 export function profileFingerprint(profile) {
-  const ignored = new Set(["id", "name", "raw", "sourceId", "updatedAt"]);
+  const ignored = new Set(["id", "name", "raw", "sourceId", "sourceIds", "manual", "updatedAt"]);
   const stable = (value) => {
     if (Array.isArray(value)) return value.map(stable);
     if (value && typeof value === "object") {

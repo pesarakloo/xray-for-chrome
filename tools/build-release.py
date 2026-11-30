@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Build only the Chrome Web Store ZIP. Uses the Python standard library."""
+"""Build the Chrome Web Store ZIP and, when requested, the GitHub source ZIP."""
 from pathlib import Path
 import argparse
 import hashlib
 import json
 import stat
+import subprocess
 import zipfile
 
 root = Path(__file__).resolve().parents[1]
@@ -25,10 +26,20 @@ for language in ['fa', 'en']:
 store_manifest = {k: v for k, v in manifest.items() if k != 'key'}
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--output', type=Path, help='Destination ZIP path (defaults to next to the project folder).')
+parser.add_argument('--github-output', type=Path, help='Also archive the checked-out commit for GitHub.')
 args = parser.parse_args()
 target = (args.output or root.parent / f"xray-for-chrome-v{manifest['version']}-chrome-web-store.zip").resolve()
 if target == extension or extension in target.parents:
     parser.error('The output must be outside the extension folder.')
+github_target = args.github_output.resolve() if args.github_output else None
+if github_target:
+    if github_target in {target, extension} or extension in github_target.parents:
+        parser.error('The GitHub output must have its own path outside the extension folder.')
+    if subprocess.run(['git', 'diff', '--quiet', 'HEAD', '--'], cwd=root).returncode:
+        parser.error('Commit the release files before building a GitHub source ZIP.')
+    status = subprocess.check_output(['git', 'ls-files', '--others', '--exclude-standard', 'extension'], cwd=root)
+    if status:
+        parser.error('Untracked extension files would make the store and GitHub packages differ.')
 target.parent.mkdir(parents=True, exist_ok=True)
 with zipfile.ZipFile(target, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
     for source in sorted(extension.rglob('*')):
@@ -50,3 +61,17 @@ with zipfile.ZipFile(target) as archive:
     assert 'key' not in json.loads(archive.read('manifest.json'))
 digest = hashlib.sha256(target.read_bytes()).hexdigest()
 print(f'{target}: {target.stat().st_size} bytes; SHA-256 {digest}')
+
+if github_target:
+    version = manifest['version']
+    prefix = f'xray-for-chrome-{version}/'
+    github_target.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(
+        ['git', 'archive', '--format=zip', f'--prefix={prefix}', f'--output={github_target}', 'HEAD'],
+        cwd=root,
+        check=True,
+    )
+    with zipfile.ZipFile(github_target) as archive:
+        assert archive.testzip() is None
+        assert json.loads(archive.read(prefix + 'extension/manifest.json'))['version'] == version
+    print(f'{github_target}: {github_target.stat().st_size} bytes; SHA-256 {hashlib.sha256(github_target.read_bytes()).hexdigest()}')

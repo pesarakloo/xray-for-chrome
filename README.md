@@ -2,18 +2,16 @@
 
 **Manage Xray connections in Google Chrome with an English and Persian interface, for Windows and macOS**
 
-Extension and package version: **0.7.5** — neon-blue interface
+Extension and package version: **0.7.6** — neon-blue interface
 
 🛒 [Chrome Web Store](https://chromewebstore.google.com/detail/lifddnekhjaikimaajejkdbhfnifpcoo?utm_source=item-share-cb) · 🚀 [Releases](https://github.com/pesarakloo/xray-for-chrome/releases) · 🐞 [Report an issue](https://github.com/pesarakloo/xray-for-chrome/issues) · 🌐 [Anisoft website](https://anisoft.ir) · 📢 [Telegram channel](https://t.me/xray_chrome) ·  [Persian](https://github.com/pesarakloo/xray-for-chrome/blob/main/README.fa.md)
 
-## What's new in 0.7.5
+## What's new in 0.7.6
 
-- Setup guide split into **Chrome Web Store** and **GitHub installation**, each with separate Windows and macOS steps and the correct command paths.
-- **Split tunneling** in its own top-menu tab: save up to 200 domains that should bypass this extension's proxy, including their subdomains.
-- macOS automatic Xray downloads pinned to **26.6.27** for Intel and Apple Silicon; rebuilt companion ZIPs.
-- Matching English and Persian instructions, updated privacy information and version labels.
-
-
+- Hysteria2 links from 3x-ui and compatible providers, including TLS certificate pins, Salamander, Gecko and UDP port hopping.
+- Marzban and PasarGuard subscription formats, and shared profiles that remain available while they still belong to another subscription or a manual import.
+- Official Xray 26.11.9 for Windows and macOS, a fix for Trojan on older compatible cores, and automatic clearing of a stale connection.
+- More compact controls, a Chrome Web Store link in About and matching GitHub build packages.
 
 ## Overview
 
@@ -46,14 +44,15 @@ The proxy is applied to the regular Chrome profile. It does not change operating
 
 ## Protocols and input formats
 
-| Protocol | Link format | Status in 0.7.5 |
+| Protocol | Link format | Status in 0.7.6 |
 | --- | --- | --- |
 | VLESS | `vless://` | Link import and connection-configuration generation |
 | VMess AEAD | `vmess://` | Base64 link from JSON; `alterId = 0` only |
 | Shadowsocks | `ss://` | Link import and connection-configuration generation; the encryption method must be supported by the installed core |
-| Trojan | `trojan://` | Link import is implemented; connection compatibility with this package's core has not yet been confirmed |
+| Trojan | `trojan://` | Link import and outbound config compatible with Xray 25.8.3 and 26.11.9 |
+| Hysteria2 | `hysteria2://`, `hy2://` | QUIC with TLS, including certificate pins, Salamander, Gecko and UDP port hopping |
 
-**Recognizing a link does not mean every combination of protocol, transport and encryption is confirmed to work.** The settings must be compatible with the server and the Xray core version. In this release, the VLESS, VMess and Shadowsocks output structures have been fixed; the Trojan output structure needs a separate review.
+Install the 0.7.6 companion to get the current Xray core. The provider and the client must agree on the protocol, transport and TLS settings.
 
 ### Transport methods
 
@@ -65,12 +64,17 @@ The proxy is applied to the regular Chrome profile. It does not change operating
 | HTTPUpgrade | `httpupgrade`, `http-upgrade` |
 | XHTTP | `xhttp`, `splithttp` |
 | mKCP | `kcp`, `mkcp` |
+| Hysteria2 / QUIC | `hysteria`, `hysteria2` |
 
 The legacy values `http` and `h2` are mapped to XHTTP on input; this does not mean independent support for the legacy HTTP/2 transport.
 
 TLS and REALITY parameters, SNI, ALPN and fingerprint values, and settings such as path, host, serviceName and XHTTP extra are handled by the parser. Compatibility of all advanced features — including REALITY, FinalMask and mKCP — with every core version has not been confirmed.
 
 Of the Shadowsocks plugins, only `obfs-local;obfs=http` is converted into RAW HTTP settings. `v2ray-plugin` is not supported.
+
+### Hysteria2 TLS
+
+Hysteria2 uses TLS over QUIC. Links can carry an SNI, ALPN, ECH settings, alternate certificate verification names and SHA-256 certificate pins in hex or Base64. Xray 26.11.9 removed the legacy `allowInsecure` option. Use a trusted certificate or ask the provider for a SHA-256 pin before importing a link that requests it. Hysteria2 also accepts the packet-size and port-hopping fields shared by 3x-ui, subject to the values exported in the link.
 
 ### Subscriptions
 
@@ -79,7 +83,9 @@ Subscription content must be one of the following:
 - A plain-text list of links, one profile per line
 - A Base64-encoded version of that same list
 
-Clash YAML and sing-box JSON files cannot be imported. The initial fetch happens when you add the subscription; use the refresh button in the "Manage" tab to pick up later changes.
+Use the fixed HTTPS subscription URL from Marzban or PasarGuard. If the main endpoint returns a different format or a format-related error, the extension tries the panels' link-list endpoints on the same origin. You can also enter an explicit Marzban `/v2ray` or PasarGuard `/links` or `/links_base64` URL. Client rules, access controls and manual formats are configured by the provider. Refresh existing subscriptions once to register shared profiles on both lists.
+
+Use the refresh button in Manage to fetch changes. The extension imports link lists and their Base64 representation.
 
 ## Requirements
 
@@ -108,7 +114,7 @@ The extension's **Setup guide** now asks for the installation method first, then
 3. Copy the install command from **this extension's Setup guide** and run it there. It includes `-ExtensionId` with the actual installed extension ID.
 4. Wait for success, fully close and reopen Chrome, then check the core status in **Connect**.
 
-Administrator access is not normally required. A fresh install downloads Xray **25.8.3**; a normal reinstall keeps an existing core unless an explicit replacement is supplied.
+Administrator access is not normally required. A fresh install or an upgrade from an older core downloads Xray **26.11.9**. A normal reinstall keeps a core of the pinned version or newer.
 
 #### macOS
 
@@ -117,7 +123,7 @@ Administrator access is not normally required. A fresh install downloads Xray **
 3. Copy the install command from **this extension's Setup guide** and run it there. It starts with `/bin/zsh ./install.command` and includes `--extension-id`.
 4. Wait for success, quit Chrome with **⌘Q**, reopen it and check the core status in **Connect**.
 
-The installer downloads Xray **25.8.3** for Apple Silicon (`Xray-macos-arm64-v8a.zip`) or Intel (`Xray-macos-64.zip`). It does not select the latest release. No `sudo`, Xcode or Command Line Tools are needed.
+The installer downloads Xray **26.11.9** for Apple Silicon (`Xray-macos-arm64-v8a.zip`) or Intel (`Xray-macos-64.zip`). That version is pinned for this package. No `sudo`, Xcode or Command Line Tools are needed.
 
 ### B. GitHub / manual installation
 
@@ -133,7 +139,7 @@ Open the project root folder, type `powershell` in File Explorer's address bar a
 .\install-windows.cmd
 ```
 
-The launcher registers the current user's companion and downloads Xray **25.8.3** on a fresh install. A normal reinstall preserves an existing core. Wait for success and fully restart Chrome. Administrator access is not normally required.
+The launcher registers the current user's companion and downloads Xray **26.11.9** on a fresh install or when upgrading from an older core. Wait for success and fully restart Chrome. Administrator access is not normally required.
 
 #### macOS
 
@@ -143,18 +149,18 @@ In Terminal, type `cd` followed by a space, drag the **project root folder** int
 /bin/zsh ./native-hosts/macos/install.command
 ```
 
-The installer downloads Xray **25.8.3** for Intel or Apple Silicon. Wait for success and restart Chrome with **⌘Q**. No `sudo` or Xcode is needed. The full project's path includes `native-hosts/macos/`; the small store companion's scripts are at its root.
+The installer downloads Xray **26.11.9** for Intel or Apple Silicon. Wait for success and restart Chrome with **⌘Q**. No `sudo` or Xcode is needed. The full project's path includes `native-hosts/macos/`; the small store companion's scripts are at its root.
 
 ### If the core download fails
 
-Download and extract the appropriate official build from [Xray 25.8.3](https://github.com/XTLS/Xray-core/releases/tag/v25.8.3). In the selected route's guide, expand **Download failed or use a local file** and replace the sample path with the actual binary path. Run it from the same folder used for installation; the generated command still includes the current extension ID.
+Download and extract the appropriate official build from [Xray 26.11.9](https://github.com/XTLS/Xray-core/releases/tag/v26.11.9). In the selected route's guide, expand **Download failed or use a local file** and replace the sample path with the actual binary path. Run it from the same folder used for installation; the generated command still includes the current extension ID.
 
 | Platform | Option for a local binary |
 | --- | --- |
 | Windows | `-XrayExe "C:\Path\To\xray.exe"` |
 | macOS | `--xray "/path/to/xray"` |
 
-On Windows, `-ForceDownload` downloads 25.8.3 again and must not be combined with `-SkipDownload` or `-XrayExe`. On macOS, rerunning without `--xray` downloads 25.8.3 again. The legacy `--stable-only` option is accepted for compatibility; it does not change the pinned version. A local binary explicitly supplied by the user may be another compatible version.
+On Windows, `-ForceDownload` replaces the installed core with 26.11.9. Use it on its own. On macOS, run the regular install command to download 26.11.9. You can also provide a compatible binary from your device.
 
 The manual extension retains its original key and ID (`kcefgbldpcaoicjpdcmilahhlcbcflpj`). The published store item's ID is `lifddnekhjaikimaajejkdbhfnifpcoo`. Data belonging to different IDs does not migrate automatically. Do not remove an existing extension before exporting or copying the profiles you need.
 
@@ -192,7 +198,7 @@ Sites outside the list still use the selected proxy. Resources loaded from other
 
 ## How is latency measured?
 
-In **0.7.5**, the HTTPS method from 0.4.1 is retained: response time is measured for an **HTTPS request over the profile's own route** to `https://www.gstatic.com/generate_204`. A valid `204` response counts as success. This is not a TCP or ICMP test.
+In **0.7.6**, the HTTPS method from 0.4.1 is retained: response time is measured for an **HTTPS request over the profile's own route** to `https://www.gstatic.com/generate_204`. A valid `204` response counts as success. This is not a TCP or ICMP test.
 
 - For each profile, a temporary Xray instance runs with that profile's settings on a separate loopback port; the active connection and the browser's proxy are not changed.
 - As before, at most **two tests run at once**, so that running many Xray cores doesn't overload the device.
@@ -205,14 +211,14 @@ In **0.7.5**, the HTTPS method from 0.4.1 is retained: response time is measured
 
 A successful test shows that an HTTPS request to the test endpoint got a response over that profile's route; it does not guarantee access to every site. "No response" can also result from a network restriction or from the test endpoint itself.
 
-The 0.4.0 companion app also supports HTTPS. The companion in this 0.7.5 package retains host protocol 0.5.0 and the same latency logic; run the new installer from the setup-guide command to register the store version's ID.
+The 0.4.0 companion app also supports HTTPS. The companion in this 0.7.6 package retains host protocol 0.5.0 and the same latency logic; run the new installer from the setup-guide command to register the store version's ID.
 
 ## Updating
 
 1. Disconnect.
 2. Fully download and extract the new version.
 3. Replace the extension files at the same path as before.
-4. Run this package's companion installer from the setup-guide command; the real ID must be registered, especially for the store version. The existing Windows core is kept on a normal install.
+4. Run this package's companion installer from the setup-guide command; the real ID must be registered, especially for the store version. On Windows, the installer updates cores older than 26.11.9.
 5. Reopen Chrome and click **Reload** in `chrome://extensions`.
 
 You don't need to remove the extension to update it. Keeping the same path, ID and Chrome profile helps preserve your stored data. Removing the extension may delete local profiles and subscriptions.
@@ -243,13 +249,14 @@ This package's code has no mechanism for sending usage statistics to the develop
 
 | Permission | Purpose |
 | --- | --- |
+| `alarms` | Periodically checking the local connection while active |
 | `nativeMessaging` | Communicating with the companion app on the device |
 | `proxy` | Setting and clearing the Chrome proxy |
 | `storage` | Storing profiles, subscriptions and local state |
 | `privacy` | Requesting a restriction on non-proxied WebRTC while connected |
 | Optional HTTPS access | Fetching a subscription, only after you approve it for that link's domain |
 
-The core listens on `127.0.0.1`. Loopback addresses and locally excluded names bypass the proxy. This version has no global kill switch and does not cover all device traffic.
+The core listens on `127.0.0.1`. Loopback addresses and locally excluded names bypass the proxy. If the core stops, the extension clears its proxy and Chrome returns to the underlying browser proxy settings.
 
 ## Install and uninstall locations
 
@@ -316,9 +323,9 @@ This project uses [XTLS/Xray-core](https://github.com/XTLS/Xray-core) to run the
 
 ## Chrome Web Store publishing
 
-Upload `xray-for-chrome-v0.7.5-chrome-web-store.zip` as a new package for the existing store item, not as a new item. Publish the updated `downloads/` companion ZIPs to GitHub first so the guide links serve this version. The full project ZIP is for GitHub; the store ZIP contains only extension files. See [publishing notes](store/PUBLISH.md).
+Upload `xray-for-chrome-v0.7.6-chrome-web-store.zip` to the existing Store item after the companion packages are available in `downloads/`.
 
-`npm run release` builds the store ZIP next to the project folder, outside it. To choose a different destination, use `npm run release -- --output /path/to/store.zip`. The GitHub source archive does not contain the store ZIP or a `release/` folder.
+GitHub Actions verifies the tests and builds both packages. A numeric tag matching the manifest version publishes the packages after the checks pass. For a local build from a release commit, run `npm run release -- --output /path/to/store.zip --github-output /path/to/github.zip`.
 
 ## Building the companion packages
 

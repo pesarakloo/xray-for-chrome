@@ -17,7 +17,11 @@ MANIFEST_PATH="$MANIFEST_DIR/$HOST_NAME.json"
 SCRIPT_DIR="${0:A:h}"
 
 LOCAL_XRAY=""
-XRAY_VERSION="v25.8.3"
+VERSION_FILE="$SCRIPT_DIR/xray-core-version.txt"
+[[ -f "$VERSION_FILE" ]] || VERSION_FILE="$SCRIPT_DIR/../xray-core-version.txt"
+[[ -f "$VERSION_FILE" ]] || { echo "Packaged Xray version file is missing." >&2; exit 1; }
+XRAY_VERSION="$(<"$VERSION_FILE")"
+[[ "$XRAY_VERSION" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]] || { echo "Invalid packaged Xray version." >&2; exit 1; }
 EXPLICIT_XRAY_VERSION=false
 
 while (( $# > 0 )); do
@@ -35,7 +39,7 @@ while (( $# > 0 )); do
       ;;
     --xray-version)
       (( $# >= 2 )) || { echo "Missing Xray version." >&2; exit 2; }
-      [[ "$2" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]] || { echo "Use an official release tag, for example v26.6.27." >&2; exit 2; }
+      [[ "$2" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]] || { echo "Use an official release tag in the form vX.Y.Z." >&2; exit 2; }
       XRAY_VERSION="$2"
       EXPLICIT_XRAY_VERSION=true
       shift 2
@@ -97,7 +101,7 @@ done
 
 if [[ -n "$LOCAL_XRAY" ]]; then
   [[ -f "$LOCAL_XRAY" ]] || { echo "فایل Xray پیدا نشد: $LOCAL_XRAY" >&2; exit 1; }
-  /bin/cp "$LOCAL_XRAY" "$XRAY_PATH"
+  [[ "${LOCAL_XRAY:A}" == "${XRAY_PATH:A}" ]] || /bin/cp "$LOCAL_XRAY" "$XRAY_PATH"
 else
   case "$(/usr/bin/uname -m)" in
     arm64)
@@ -122,6 +126,7 @@ else
     "$RELEASES_PATH" "$ASSET_NAME" "$XRAY_VERSION")"
   IFS=$'\t' read -r DOWNLOAD_URL EXPECTED_DIGEST RELEASE_TAG <<< "$RELEASE_INFO"
   [[ -n "$DOWNLOAD_URL" ]] || { echo "لینک دانلود Xray پیدا نشد." >&2; exit 1; }
+  [[ "$EXPECTED_DIGEST" == sha256:* ]] || { echo "SHA-256 رسمی بسته پیدا نشد." >&2; exit 1; }
 
   ARCHIVE_PATH="$TEMP_DIR/$ASSET_NAME"
   echo "در حال دانلود Xray $RELEASE_TAG (معمولاً حدود چند ده مگابایت)..."

@@ -20,7 +20,7 @@ const fixtureId = () => `preview-new-${++fixtureSequence}`;
 async function handle(m) {
   if(m.action==='saveRouting'){state.routing={enabled:m.enabled,domains:parseBypassDomains(m.text)};localStorage.setItem('preview-routing',JSON.stringify(state.routing));return structuredClone(state.routing);}
   if(m.action==='state')return structuredClone(state);
-  if(m.action==='nativeStatus'){if(scene==='missing')throw new Error('Native host is not installed');return {running:state.connection.connected,version:'Xray 25.8.3 · Preview'};}
+  if(m.action==='nativeStatus'){if(scene==='missing')throw new Error('Native host is not installed');return {running:state.connection.connected,version:'Xray 26.11.9 · Preview'};}
   if(m.action==='connect'){if(scene==='missing')throw new Error('برنامه همراه در دسترس نیست');state.connection={connected:true,profileId:m.profileId};return state.connection;}
   if(m.action==='disconnect'){state.connection.connected=false;return state.connection;}
   if(m.action==='logs')return {logs:'Preview: diagnostics are simulated. No native host was launched.'};
@@ -40,4 +40,4 @@ async function handle(m) {
   if(m.action==='cancelPings'){clearInterval(pingTick);state.ping={...state.ping,running:false,cancelled:true,activeIds:[],pendingIds:[]};return state.ping;}
   throw new Error('Unknown preview action: '+m.action);
 }
-window.chrome = {runtime:{id:new URLSearchParams(location.search).get('install')==='store'?'lifddnekhjaikimaajejkdbhfnifpcoo':'kcefgbldpcaoicjpdcmilahhlcbcflpj',getManifest:()=>({version:'0.7.5'}),sendMessage:(m,callback)=>{handle(m).then(data=>callback({ok:true,data})).catch(e=>callback({ok:false,error:e.message}));}},storage:{local:{get:async()=>storage,set:async values=>{Object.assign(storage,values);localStorage.setItem('preview-language',storage.uiLanguage);}}},permissions:{request:async()=>true}};
+window.chrome = {runtime:{id:new URLSearchParams(location.search).get('install')==='store'?'lifddnekhjaikimaajejkdbhfnifpcoo':'kcefgbldpcaoicjpdcmilahhlcbcflpj',getManifest:()=>({version:'0.7.6'}),sendMessage:(m,callback)=>{handle(m).then(data=>callback({ok:true,data})).catch(e=>callback({ok:false,error:e.message}));}},storage:{local:{get:async()=>storage,set:async values=>{Object.assign(storage,values);localStorage.setItem('preview-language',storage.uiLanguage);}}},permissions:{request:async()=>true}};
