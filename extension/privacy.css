@@ -10,7 +10,8 @@
 body {
   min-height: 100vh;
   margin: 0;
-  background: radial-gradient(ellipse at 85% 0, #162748, #090f20 47%, #070c18 83%);
+  --orbit-width: 1100px;
+  background-attachment: fixed;
   color: #eef4ff;
   font: 14px/1.8 Vazirmatn, 'Segoe UI', sans-serif;
 }
@@ -32,13 +33,13 @@ body:has(#fa:target, #fa :target) #fa { display: block; }
   padding: 16px;
   border: 1px solid #3a4f76;
   border-radius: 14px;
-  background: linear-gradient(0deg, #0b1428, #151f36a0 80%), url('assets/ui/orbit.webp') center 79% / cover #142038;
+  background: linear-gradient(135deg, #1a3055d9, #121e36c9);
 }
 .privacy-hero img { flex: none; border-radius: 13px; box-shadow: 0 0 19px #338bff32; }
 .privacy-hero h1 { margin: 0; font-size: clamp(18px, 4vw, 24px); line-height: 1.4; }
 .privacy-hero p { margin: 4px 0 0; color: #b0c2df; font-size: 12px; }
 .privacy-layout { display: grid; grid-template-columns: minmax(122px, 185px) minmax(0, 1fr); gap: 12px; align-items: start; margin-top: 12px; }
-.policy-nav, .policy-articles article { border: 1px solid #304461; border-radius: 11px; background: #111d32; }
+.policy-nav, .policy-articles article { border: 1px solid #304461; border-radius: 11px; background: #111d32df; }
 .policy-nav { position: sticky; top: 12px; display: grid; gap: 3px; padding: 6px; }
 .policy-nav a { padding: 4px 6px; border-radius: 6px; text-decoration: none; font-size: 12px; }
 .policy-nav a:hover { background: #213857; }

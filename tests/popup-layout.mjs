@@ -26,9 +26,11 @@ async function checkTabs(page) {
         shellHeight: shell.height,
         viewportWidth: innerWidth,
         viewportHeight: innerHeight,
+        background: getComputedStyle(shell).backgroundImage,
       };
     });
     assert.equal(layout.tab, "tab-" + name);
+    assert.match(layout.background, /orbit\.webp/);
     assert.equal(layout.headerTop, 0, JSON.stringify(layout));
     assert.equal(layout.shellLeft, 0, JSON.stringify(layout));
     assert.ok(layout.shellWidth <= layout.viewportWidth && layout.shellHeight <= layout.viewportHeight, JSON.stringify(layout));
@@ -40,7 +42,20 @@ async function checkTabs(page) {
 
 async function checkGuideScroll(page) {
   await page.$eval('.tab[data-tab="guide"]', (tab) => tab.click());
-  await page.$eval(".guide-platform-panel:not([hidden]) .guide-full-steps > summary", (summary) => summary.click());
+  for (const method of ["store", "github"]) {
+    await page.$eval('[data-guide-method="' + method + '"]', (button) => button.click());
+    for (const os of ["windows", "macos"]) {
+      const route = "#guide-" + method + "-" + os;
+      await page.$eval(route + "-button", (button) => button.click());
+      const steps = await page.$eval(route, (panel) => ({
+        visible: panel.getClientRects().length > 0,
+        count: panel.querySelectorAll(".guide-steps > li").length,
+        command: panel.querySelector('[data-guide-command="install"]').textContent,
+      }));
+      assert.ok(steps.visible && steps.count >= 3, route);
+      assert.match(steps.command, /kcefgbldpcaoicjpdcmilahhlcbcflpj/);
+    }
+  }
   const scroll = await page.$eval("#tab-guide", (panel) => {
     panel.scrollTop = panel.scrollHeight;
     return {
@@ -73,6 +88,7 @@ test("Chrome toolbar popup keeps its size and fits the tabs in both languages", 
     const popupUrl = extensionOrigin + "/popup/popup.html";
     const controller = await browser.newPage();
     await controller.goto(extensionOrigin + "/privacy.html");
+    assert.match(await controller.$eval("body", (body) => getComputedStyle(body).backgroundImage), /orbit\.webp/);
     await controller.evaluate(() => chrome.action.openPopup());
     const popupTarget = await browser.waitForTarget(
       (target) => target.type() === "page" && target.url() === popupUrl,
@@ -99,12 +115,17 @@ test("Chrome toolbar popup keeps its size and fits the tabs in both languages", 
     await narrow.waitForFunction(() => document.documentElement.lang === "en");
     await checkTabs(narrow);
 
-    const consentUrl = new URL(popupUrl);
-    consentUrl.searchParams.set("layout-test", "consent");
-    consentUrl.hash = "subscription-access=11111111-1111-4111-8111-111111111111";
-    await narrow.goto(consentUrl.href);
-    await narrow.waitForSelector("#subscriptionAccess", { visible: true });
-    assert.equal(await narrow.$eval(".app-shell", (shell) => getComputedStyle(shell).position), "static");
+    await narrow.evaluate(() => chrome.storage.session.set({
+      subscriptionDraft: {
+        name: "Test subscription",
+        url: "https://sub.example/sub",
+        expiresAt: Date.now() + 60_000,
+      },
+    }));
+    await narrow.reload();
+    await narrow.waitForSelector("#tab-import:not([hidden])");
+    assert.equal(await narrow.$eval("#subscriptionUrl", (field) => field.value), "https://sub.example/sub");
+    assert.equal(await narrow.$eval("#subscriptionName", (field) => field.value), "Test subscription");
   } finally {
     await browser.close();
   }

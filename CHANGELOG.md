@@ -1,3 +1,9 @@
+# 0.7.9 — 2026-11-30
+
+- Restored the step-by-step setup guide with the install source and operating system selected before the full instructions.
+- Extended the orbital background to every tab and the privacy page.
+- Restored Chrome's domain-specific permission prompt from Add or Refresh. An unfinished addition can be resumed after reopening the popup.
+
 # 0.7.8 — 2026-11-30
 
 - Fixed toolbar popup sizing and kept navigation visible while scrolling through tab content in English or Persian.

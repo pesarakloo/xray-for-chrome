@@ -4,9 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Xray for Chrome — Privacy</title>
+  <link rel="stylesheet" href="assets/ui/space.css">
   <link rel="stylesheet" href="privacy.css">
 </head>
-<body>
+<body class="space-background">
 <main>
   <nav class="language-switch" aria-label="Language">
     <a href="#en" lang="en">English</a><a href="#fa" lang="fa">فارسی</a>
@@ -16,7 +17,7 @@
       <img src="assets/icon-128.png" alt="" width="58" height="58">
       <div>
         <h1 id="en-title">Privacy policy — Xray for Chrome</h1>
-        <p>Version 0.7.7 · Updated: 2026-11-30</p>
+        <p>Version 0.7.9 · Updated: 2026-11-30</p>
       </div>
     </header>
     <div class="privacy-layout">
@@ -37,12 +38,12 @@
         </article>
         <article id="en-data">
           <h2>Local data</h2>
-          <p>Profile links and names, server addresses and ports, credentials such as UUIDs and passwords, TLS and transport settings, subscription URLs and tokens, quota metadata returned by providers, latency results and timestamps, connection state and language are stored in chrome.storage.local. Chrome Sync is not used. The companion receives configuration and credentials through Native Messaging and stores its runtime configuration and error logs on the device. These records do not have application-level encryption; people with access to the operating-system account may access them. A pending subscription is kept in extension-only session storage when you continue in a separate tab. The browser clears that storage at the end of its session.</p>
+          <p>Profile links and names, server addresses and ports, credentials such as UUIDs and passwords, TLS and transport settings, subscription URLs and tokens, quota metadata returned by providers, latency results and timestamps, connection state and language are stored in chrome.storage.local. Chrome Sync is not used. The companion receives configuration and credentials through Native Messaging and stores its runtime configuration and error logs on the device. These records do not have application-level encryption; people with access to the operating-system account may access them. When you click Add, the entered subscription link and name are kept in the extension's session storage so you can recover an unfinished import for up to 15 minutes. A successful import clears the draft. The browser clears session storage at the end of its session.</p>
 <p>The split tunneling switch and direct-site domain list are also stored locally. When enabled, matching domains and their subdomains connect directly instead of through the extension proxy, exposing the normal connection IP to those sites. Other domains, including third-party resources on the same page, keep their own routing rules. You can clear the list or disable the switch in the Split tunneling tab; disabling it keeps the list.</p>
         </article>
         <article id="en-network">
           <h2>Network connections</h2>
-          <p>Subscriptions are fetched from the direct HTTPS URL you provide when you add or refresh them. When Chrome cannot read the response without access, you can grant optional access to that domain and retry. Fallback link-list requests use that same origin. The provider receives the network address and request, including any token in the URL. While connected, browser traffic goes through the local core to your selected proxy server. Its operator may see connection metadata and destinations and, for unencrypted traffic, content. Protection depends on your configuration, protocol and provider. The extension does not read page content, cookies or Chrome history through browser APIs and does not record browsing history for the developer.</p>
+          <p>Subscriptions are fetched from the direct HTTPS URL you provide when you add or refresh them and access to that domain has been granted. Chrome can ask for that access directly from Add or Refresh. Fallback link-list requests use that same origin. The provider receives the network address and request, including any token in the URL. While connected, browser traffic goes through the local core to your selected proxy server. Its operator may see connection metadata and destinations and, for unencrypted traffic, content. Protection depends on your configuration, protocol and provider. The extension does not read page content, cookies or Chrome history through browser APIs and does not record browsing history for the developer.</p>
         </article>
         <article id="en-tests">
           <h2>Automatic tests and core downloads</h2>
@@ -54,7 +55,7 @@
         </article>
         <article id="en-permissions">
           <h2>Permissions</h2>
-          <p>alarms checks the status of an active connection locally. The proxy permission applies and clears Chrome proxy settings; nativeMessaging communicates with the companion; storage holds local data and language; privacy requests a restriction on non-proxied WebRTC while connected. Optional HTTPS access is requested only for the subscription domain when needed. Subscription content is parsed as configuration data; downloaded JavaScript is not executed.</p>
+          <p>alarms checks the status of an active connection locally. The proxy permission applies and clears Chrome proxy settings; nativeMessaging communicates with the companion; storage holds local data and language; privacy requests a restriction on non-proxied WebRTC while connected. Optional HTTPS access is requested only for the subscription domain. Subscription content is parsed as configuration data; downloaded JavaScript is not executed.</p>
         </article>
         <article id="en-removal">
           <h2>Retention and deletion</h2>
@@ -72,7 +73,7 @@
       <img src="assets/icon-128.png" alt="" width="58" height="58">
       <div>
         <h1 id="fa-title">حریم خصوصی — Xray for Chrome</h1>
-        <p>نسخه 0.7.7 · 2026-11-30</p>
+        <p>نسخه 0.7.9 · 2026-11-30</p>
       </div>
     </header>
     <div class="privacy-layout">
@@ -93,12 +94,12 @@
         </article>
         <article id="fa-data">
           <h2>داده‌های محلی</h2>
-          <p>لینک‌ها و نام کانفیگ‌ها، آدرس و پورت سرورها، اطلاعات احراز هویت مانند UUID و رمز، پارامترهای TLS و انتقال، نشانی و توکن سابسکریپشن، اطلاعات سهمیه دریافتی از ارائه‌دهنده، نتایج و زمان پینگ، وضعیت اتصال و زبان در chrome.storage.local ذخیره می‌شوند. از Chrome Sync استفاده نمی‌شود. برنامه مکمل تنظیمات لازم و اطلاعات احراز هویت را از Native Messaging دریافت می‌کند و کانفیگ اجرا و گزارش‌های خطا را روی دستگاه نگه می‌دارد. این فایل‌ها رمزگذاری اختصاصی برنامه ندارند و اشخاص دارای دسترسی به حساب کاربری دستگاه می‌توانند به آن‌ها دسترسی داشته باشند. وقتی دریافت اشتراک را در تب جداگانه ادامه می‌دهید، درخواست در حافظهٔ موقت و مختص افزونه نگهداری می‌شود. مرورگر این حافظه را در پایان نشست پاک می‌کند.</p>
+          <p>لینک‌ها و نام کانفیگ‌ها، آدرس و پورت سرورها، اطلاعات احراز هویت مانند UUID و رمز، پارامترهای TLS و انتقال، نشانی و توکن سابسکریپشن، اطلاعات سهمیه دریافتی از ارائه‌دهنده، نتایج و زمان پینگ، وضعیت اتصال و زبان در chrome.storage.local ذخیره می‌شوند. از Chrome Sync استفاده نمی‌شود. برنامه مکمل تنظیمات لازم و اطلاعات احراز هویت را از Native Messaging دریافت می‌کند و کانفیگ اجرا و گزارش‌های خطا را روی دستگاه نگه می‌دارد. این فایل‌ها رمزگذاری اختصاصی برنامه ندارند و اشخاص دارای دسترسی به حساب کاربری دستگاه می‌توانند به آن‌ها دسترسی داشته باشند. پس از زدن دکمهٔ افزودن، لینک و نام اشتراک در حافظهٔ نشست افزونه نگه داشته می‌شوند تا درخواست ناتمام تا ۱۵ دقیقه قابل بازیابی باشد. پس از افزودن موفق، پیش‌نویس پاک می‌شود. Chrome در پایان نشست این حافظه را پاک می‌کند.</p>
 <p>کلید تفکیک ترافیک و فهرست دامنه‌های مستقیم نیز فقط محلی ذخیره می‌شوند. هنگام فعال‌بودن، دامنه‌های مطابق فهرست و زیردامنه‌هایشان مستقیم و خارج از پراکسی افزونه باز می‌شوند و IP اتصال عادی را به آن سایت‌ها نشان می‌دهند. دامنه‌های دیگر، از جمله منابع جانبی همان صفحه، قانون مسیر خود را دارند. می‌توانید فهرست را پاک یا کلید را در تب تفکیک ترافیک خاموش کنید؛ خاموش‌کردن کلید فهرست را حذف نمی‌کند.</p>
         </article>
         <article id="fa-network">
           <h2>ارتباط‌های شبکه</h2>
-          <p>اشتراک هنگام افزودن یا به‌روزرسانی از لینک مستقیم HTTPS واردشده دریافت می‌شود. اگر Chrome برای خواندن پاسخ به دسترسی نیاز داشته باشد، می‌توانید مجوز همان دامنه را تأیید و دوباره تلاش کنید. درخواست‌های جایگزین فهرست لینک‌ها به همان مبدأ ارسال می‌شوند. ارائه‌دهنده نشانی شبکه و درخواست شامل توکن احتمالی لینک را دریافت می‌کند. هنگام اتصال، ترافیک مرورگر از هسته محلی به سرور انتخابی کاربر می‌رود؛ اپراتور این سرور می‌تواند اطلاعات اتصال و مقصدها و، در ترافیک رمزگذاری‌نشده، محتوا را ببیند. میزان حفاظت به کانفیگ، پروتکل و سرور انتخابی بستگی دارد. افزونه محتوای صفحه، کوکی‌ها یا تاریخچه Chrome را با API مرورگر نمی‌خواند و تاریخچه مرور را برای سازنده ثبت نمی‌کند.</p>
+          <p>اشتراک هنگام افزودن یا به‌روزرسانی و پس از اعطای مجوز همان دامنه، از لینک مستقیم HTTPS واردشده دریافت می‌شود. Chrome می‌تواند تأیید دسترسی را مستقیماً پس از زدن دکمهٔ افزودن یا به‌روزرسانی درخواست کند. درخواست‌های جایگزین فهرست لینک‌ها به همان مبدأ ارسال می‌شوند. ارائه‌دهنده نشانی شبکه و درخواست شامل توکن احتمالی لینک را دریافت می‌کند. هنگام اتصال، ترافیک مرورگر از هسته محلی به سرور انتخابی کاربر می‌رود؛ اپراتور این سرور می‌تواند اطلاعات اتصال و مقصدها و، در ترافیک رمزگذاری‌نشده، محتوا را ببیند. میزان حفاظت به کانفیگ، پروتکل و سرور انتخابی بستگی دارد. افزونه محتوای صفحه، کوکی‌ها یا تاریخچه Chrome را با API مرورگر نمی‌خواند و تاریخچه مرور را برای سازنده ثبت نمی‌کند.</p>
         </article>
         <article id="fa-tests">
           <h2>تست خودکار و دریافت هسته</h2>
@@ -110,7 +111,7 @@
         </article>
         <article id="fa-permissions">
           <h2>مجوزها</h2>
-          <p>alarms برای بررسی وضعیت اتصال فعال روی دستگاه استفاده می‌شود. مجوز proxy برای اعمال و پاک‌کردن پراکسی Chrome؛ nativeMessaging برای ارتباط با برنامه مکمل؛ storage برای داده‌ها و زبان محلی؛ privacy برای محدودسازی WebRTC غیرپراکسی هنگام اتصال. دسترسی اختیاری HTTPS تنها در صورت نیاز و برای دامنهٔ همان اشتراک درخواست می‌شود. محتوای دریافتی اشتراک به‌عنوان فهرست کانفیگ پردازش می‌شود و کد JavaScript دانلودشده اجرا نمی‌شود.</p>
+          <p>alarms برای بررسی وضعیت اتصال فعال روی دستگاه استفاده می‌شود. مجوز proxy برای اعمال و پاک‌کردن پراکسی Chrome؛ nativeMessaging برای ارتباط با برنامه مکمل؛ storage برای داده‌ها و زبان محلی؛ privacy برای محدودسازی WebRTC غیرپراکسی هنگام اتصال. دسترسی اختیاری HTTPS فقط برای دامنهٔ همان اشتراک درخواست می‌شود. محتوای دریافتی اشتراک به‌عنوان فهرست کانفیگ پردازش می‌شود و کد JavaScript دانلودشده اجرا نمی‌شود.</p>
         </article>
         <article id="fa-removal">
           <h2>نگهداری و حذف</h2>

@@ -2,9 +2,15 @@
 
 **Manage Xray connections in Google Chrome with an English and Persian interface, for Windows and macOS**
 
-Extension and package version: **0.7.8** — orbital interface
+Extension and package version: **0.7.9** — orbital interface
 
 🛒 [Chrome Web Store](https://chromewebstore.google.com/detail/lifddnekhjaikimaajejkdbhfnifpcoo?utm_source=item-share-cb) · 🚀 [Releases](https://github.com/pesarakloo/xray-for-chrome/releases) · 🐞 [Report an issue](https://github.com/pesarakloo/xray-for-chrome/issues) · 🌐 [Anisoft website](https://anisoft.ir) · 📢 [Telegram channel](https://t.me/xray_chrome) ·  [Persian](https://github.com/pesarakloo/xray-for-chrome/blob/main/README.fa.md)
+
+## What's new in 0.7.9
+
+- Restored the step-by-step setup guide with the install source and operating system selected before the full instructions.
+- Extended the orbital background to every tab and the privacy page.
+- Restored Chrome's domain-specific permission prompt from Add or Refresh. An unfinished addition can be resumed after reopening the popup.
 
 ## What's new in 0.7.8
 
@@ -182,7 +188,7 @@ The manual extension retains its original key and ID (`kcefgbldpcaoicjpdcmilahhl
 
 1. In the "Add" tab, go to the "Add subscription" section.
 2. Enter a name of your choice and the direct **HTTPS URL, with no redirect**. HTTP links are not accepted in this version; get an HTTPS link from your provider.
-3. Click "Fetch and add subscription". If prompted, continue in the subscription tab and approve access for that domain.
+3. Click "Fetch and add subscription". If Chrome asks, approve access to the subscription domain. If the popup closes, reopen it and click "Fetch and add subscription" again.
 4. Once the list is fetched, select the profile you want in the "Connect" tab.
 
 You can manage profiles and subscriptions from the "Manage" tab. A subscription URL may contain an access token; don't post it in a public bug report.
@@ -327,7 +333,7 @@ This project uses [XTLS/Xray-core](https://github.com/XTLS/Xray-core) to run the
 
 ## Chrome Web Store publishing
 
-Upload `xray-for-chrome-v0.7.8-chrome-web-store.zip` to the existing Store item after the companion packages are available in `downloads/`.
+Upload `xray-for-chrome-v0.7.9-chrome-web-store.zip` to the existing Store item after the companion packages are available in `downloads/`.
 
 GitHub Actions verifies the tests and builds both packages. Push a numeric tag matching the manifest version or a main-branch commit titled `Publish release <version>` to publish the packages after the checks pass. For a local build from a release commit, run `npm run release -- --output /path/to/store.zip --github-output /path/to/github.zip`.
 

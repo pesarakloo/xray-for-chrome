@@ -1,0 +1,17 @@
+.space-background {
+  background-color: #080f21;
+  background-image:
+    radial-gradient(circle at 9% 19%, #d5e7ffc9 0 0.7px, transparent 1.4px),
+    radial-gradient(circle at 30% 33%, #a3c3f7aa 0 0.6px, transparent 1.3px),
+    radial-gradient(circle at 69% 15%, #d0eaffc2 0 0.8px, transparent 1.6px),
+    radial-gradient(circle at 93% 43%, #bae5ffbe 0 0.7px, transparent 1.7px),
+    radial-gradient(circle at 14% 65%, #aeccffc4 0 0.7px, transparent 1.7px),
+    radial-gradient(circle at 85% 74%, #c7e6ffd6 0 0.6px, transparent 1.4px),
+    radial-gradient(ellipse at 85% 16%, #6555985c, transparent 65%),
+    radial-gradient(ellipse at 9% 63%, #28669d61, transparent 68%),
+    linear-gradient(180deg, #0a1021 0%, #0b1126dc 35%, #0c142957 77%, #08112224 100%),
+    url('orbit.webp');
+  background-position: center, center, center, center, center, center, center, center, center, center bottom;
+  background-size: auto, auto, auto, auto, auto, auto, auto, auto, auto, max(100%, var(--orbit-width, 690px)) auto;
+  background-repeat: no-repeat;
+}

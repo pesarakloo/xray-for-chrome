@@ -1,5 +1,5 @@
 import { t, localizeError, getLanguage, setLanguage, locale, applyTranslations } from "../modules/i18n.js";
-import { SUBSCRIPTION_ACCESS_REQUIRED, subscriptionOrigin } from "../modules/subscription-access.js";
+import { subscriptionOrigin } from "../modules/subscription-access.js";
 const $ = (selector) => document.querySelector(selector);
 let state = { profiles: [], subscriptions: [], latencies: {}, ping: {}, connection: { connected: false } };
 let toastTimer;
@@ -9,10 +9,7 @@ let pendingActions = 0;
 let routingDirty = false;
 const tabs = [...document.querySelectorAll(".tab")];
 const panels = [...document.querySelectorAll(".tab-panel")];
-const accessId = /^#subscription-access=([0-9a-f-]{36})$/.exec(location.hash)?.[1];
-const accessDialog = $("#subscriptionDialog");
-let subscriptionRequest;
-let accessDraft;
+const SUBSCRIPTION_DRAFT_KEY = "subscriptionDraft";
 
 const PROFILE_LABELS = {
   vless: "VLESS", vmess: "VMess", shadowsocks: "Shadowsocks", trojan: "Trojan", hysteria: "Hysteria2",
@@ -28,11 +25,7 @@ function send(action, data = {}) {
   return new Promise((resolve, reject) => {
     chrome.runtime.sendMessage({ action, ...data }, (response) => {
       if (chrome.runtime.lastError) return reject(new Error(chrome.runtime.lastError.message));
-      if (!response?.ok) {
-        const error = new Error(response?.error || t("خطای ناشناخته"));
-        error.code = response?.code;
-        return reject(error);
-      }
+      if (!response?.ok) return reject(new Error(response?.error || t("خطای ناشناخته")));
       resolve(response.data);
     });
   });
@@ -256,13 +249,15 @@ function renderSubscriptions() {
     const actions = document.createElement("div");
     actions.className = "item-actions";
     const refresh = createButton(t("به‌روزرسانی"), "row-button", t("دریافت دوباره کانفیگ‌های این اشتراک"), async (event) => {
-      const request = { action: "refreshSubscription", id: subscription.id, url: subscription.url };
       try {
-        await busy(event.currentTarget, () => send(request.action, { id: request.id }));
+        await busy(event.currentTarget, async () => {
+          await requestSubscriptionAccess(subscriptionOrigin(subscription.url));
+          return send("refreshSubscription", { id: subscription.id });
+        });
         await loadState();
         startPings({ missingOnly: true });
         toast(t("سابسکریپشن به‌روزرسانی شد."));
-      } catch (error) { handleSubscriptionError(error, request); }
+      } catch (error) { toast(error.message, true); }
     });
     refresh.prepend(createIcon("refresh"));
     actions.append(refresh);
@@ -559,16 +554,24 @@ $("#addSubscriptionButton").addEventListener("click", async (event) => {
   const name = $("#subscriptionName").value.trim();
   const url = $("#subscriptionUrl").value.trim();
   if (!url) return toast(t("لینک سابسکریپشن را وارد کنید."), true);
-  const request = { action: "addSubscription", name, url };
   try {
-    const result = await busy(event.currentTarget, () => send(request.action, { name, url }));
+    const origin = subscriptionOrigin(url);
+    const result = await busy(event.currentTarget, async () => {
+      // Keep the draft available if Chrome closes the action popup while asking for access.
+      const draft = { name, url, expiresAt: Date.now() + 15 * 60_000 };
+      const saved = chrome.storage.session?.set({ [SUBSCRIPTION_DRAFT_KEY]: draft }).catch(() => {});
+      await requestSubscriptionAccess(origin);
+      await saved;
+      return send("addSubscription", { name, url });
+    });
+    await chrome.storage.session?.remove(SUBSCRIPTION_DRAFT_KEY).catch(() => {});
     $("#subscriptionName").value = "";
     $("#subscriptionUrl").value = "";
     await loadState();
     toast(t("{count} کانفیگ از سابسکریپشن دریافت شد.", { count: faNumber(result.added) }));
     activateTab("connect");
     startPings({ missingOnly: true });
-  } catch (error) { handleSubscriptionError(error, request); }
+  } catch (error) { toast(error.message, true); }
 });
 
 for (const button of document.querySelectorAll("[data-paste-field]")) {
@@ -603,79 +606,26 @@ $("#showLogsButton").addEventListener("click", async () => {
   } catch (error) { toast(error.message, true); }
 });
 
-function handleSubscriptionError(error, request) {
-  if (error.code !== SUBSCRIPTION_ACCESS_REQUIRED) return toast(error.message, true);
-  subscriptionRequest = request;
-  $("#dialogDomain").textContent = new URL(request.url).hostname;
-  $("#subscriptionDialogStatus").textContent = "";
-  if (!accessDialog.open) accessDialog.showModal();
+async function requestSubscriptionAccess(origin) {
+  const granted = await chrome.permissions.request({ origins: [origin] });
+  if (!granted) throw new Error("مجوز دریافت این سابسکریپشن داده نشده است؛ از دکمه افزودن یا به‌روزرسانی استفاده کنید.");
 }
 
-// The browser can close an action popup when it shows a permissions prompt.
-// Keep the pending request in extension-only session storage and consent in a tab.
-const accessKey = (id) => `subscription-access:${id}`;
-accessDialog.addEventListener("close", () => { subscriptionRequest = null; });
-$("#openSubscriptionAccess").addEventListener("click", async (event) => {
-  const request = subscriptionRequest;
-  if (!request) return;
-  const id = crypto.randomUUID();
-  const key = accessKey(id);
-  try {
-    await busy(event.currentTarget, async () => {
-      await chrome.storage.session.set({ [key]: { ...request, expiresAt: Date.now() + 15 * 60_000 } });
-      await chrome.tabs.create({ url: chrome.runtime.getURL(`popup/popup.html#subscription-access=${id}`) });
-    });
-    accessDialog.close();
-  } catch (error) {
-    await chrome.storage.session.remove(key).catch(() => {});
-    $("#subscriptionDialogStatus").textContent = localizeError(error.message);
-  }
-});
-
-function accessExpired() {
-  $("#grantSubscriptionAccess").hidden = true;
-  $("#accessIntro").hidden = true;
-  $("#accessDomain").textContent = "";
-  $("#accessStatus").textContent = t("درخواست منقضی شده است. لینک اشتراک را دوباره در افزونه وارد کنید.");
-}
-
-async function restoreSubscriptionAccess() {
-  const key = accessKey(accessId);
-  accessDraft = (await chrome.storage.session.get(key))[key];
-  if (!accessDraft || Date.now() >= accessDraft.expiresAt) {
-    accessExpired();
-    await chrome.storage.session.remove(key);
+async function restoreSubscriptionDraft() {
+  const session = chrome.storage.session;
+  if (!session) return;
+  const draft = (await session.get(SUBSCRIPTION_DRAFT_KEY))[SUBSCRIPTION_DRAFT_KEY];
+  if (!draft) return;
+  if (Date.now() >= draft.expiresAt || state.subscriptions.some((item) => item.url === draft.url)) {
+    await session.remove(SUBSCRIPTION_DRAFT_KEY);
     return;
   }
-  $("#accessDomain").textContent = new URL(accessDraft.url).hostname;
-  $("#grantSubscriptionAccess").hidden = false;
-}
-
-$("#grantSubscriptionAccess").addEventListener("click", async (event) => {
-  if (!accessDraft || Date.now() >= accessDraft.expiresAt) return accessExpired();
-  const { action, name, url, id } = accessDraft;
-  const status = $("#accessStatus");
-  status.textContent = "";
-  status.classList.remove("error");
-  try {
-    const result = await busy(event.currentTarget, async () => {
-      const granted = await chrome.permissions.request({ origins: [subscriptionOrigin(url)] });
-      if (!granted) throw new Error(t("دسترسی تأیید نشد. برای دریافت اشتراک می‌توانید دوباره تلاش کنید."));
-      return send(action, { name, url, id });
-    });
-    accessDraft = null;
-    chrome.storage.session.remove(accessKey(accessId)).catch(() => {});
-    $("#grantSubscriptionAccess").hidden = true;
-    $("#accessIntro").hidden = true;
-    status.textContent = action === "refreshSubscription"
-      ? t("سابسکریپشن به‌روزرسانی شد.")
-      : t("{count} کانفیگ از سابسکریپشن دریافت شد.", { count: faNumber(result.added) });
-    send("pingProfiles", { missingOnly: true }).catch(() => {});
-  } catch (error) {
-    status.textContent = localizeError(error.message);
-    status.classList.add("error");
+  if (!$("#tab-connect").hidden && !$("#subscriptionUrl").value && !$("#subscriptionName").value) {
+    $("#subscriptionUrl").value = draft.url;
+    $("#subscriptionName").value = draft.name;
+    activateTab("import");
   }
-});
+}
 
 function translateView() {
   applyTranslations();
@@ -689,13 +639,9 @@ async function initializeLanguage() {
   translateView();
 }
 
-if (accessId) {
-  document.documentElement.classList.add("access-mode");
-  $("#subscriptionAccess").hidden = false;
-}
 initializeLanguage().then(async () => {
-  if (accessId) return restoreSubscriptionAccess();
   await Promise.all([loadState(), checkEngine()]);
+  await restoreSubscriptionDraft().catch(() => {});
   startPings({ missingOnly: true });
 }).catch((error) => toast(error.message, true));
 
@@ -707,7 +653,6 @@ $("#languageButton").addEventListener("click", async () => {
     await chrome.storage.local.set({ uiLanguage: next });
     setLanguage(next);
     translateView();
-    if (accessId) return;
     renderProfiles(); renderSubscriptions(); renderConnection(); renderLatencies(); renderRouting();
     $("#showLogsButton").textContent = t($("#logsBox").classList.contains("hidden") ? "گزارش خطا" : "بستن گزارش");
     $("#toast").classList.remove("show");
