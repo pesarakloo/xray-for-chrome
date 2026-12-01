@@ -6,6 +6,10 @@
 
 🛒 [فروشگاه وب کروم](https://chromewebstore.google.com/detail/lifddnekhjaikimaajejkdbhfnifpcoo?utm_source=item-share-cb) · 🚀 [دریافت نسخه‌ها](https://github.com/pesarakloo/xray-for-chrome/releases) · 🐞 [گزارش مشکل](https://github.com/pesarakloo/xray-for-chrome/issues) · 🌐 [وب‌سایت آنی‌سافت](https://anisoft.ir) · 📢 [کانال تلگرام](https://t.me/xray_chrome) · [English](https://github.com/pesarakloo/xray-for-chrome/blob/main/README.md)
 
+## نمای کلی رابط افزونه
+
+![صفحه‌های اتصال، افزودن و مدیریت در Xray for Chrome نسخهٔ 0.7.11](docs/screenshots/xray-for-chrome-0.7.11-overview.png)
+
 ## تغییرات نسخه 0.7.11
 
 - قرارگرفتن تست پینگ و گزارش خطا سمت راست در فارسی و سمت چپ در انگلیسی، با پروتکل و نسخهٔ هسته روبه‌روی دکمه‌ها.

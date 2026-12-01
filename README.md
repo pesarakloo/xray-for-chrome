@@ -6,6 +6,10 @@ Extension and package version: **0.7.11** — orbital interface
 
 🛒 [Chrome Web Store](https://chromewebstore.google.com/detail/lifddnekhjaikimaajejkdbhfnifpcoo?utm_source=item-share-cb) · 🚀 [Releases](https://github.com/pesarakloo/xray-for-chrome/releases) · 🐞 [Report an issue](https://github.com/pesarakloo/xray-for-chrome/issues) · 🌐 [Anisoft website](https://anisoft.ir) · 📢 [Telegram channel](https://t.me/xray_chrome) ·  [Persian](https://github.com/pesarakloo/xray-for-chrome/blob/main/README.fa.md)
 
+## Interface preview
+
+![Connect, Add, and Manage screens in Xray for Chrome 0.7.11](docs/screenshots/xray-for-chrome-0.7.11-overview.png)
+
 ## What's new in 0.7.11
 
 - Place Ping test and Report error at the reading start in each language, with protocol details and the Xray core version opposite.
