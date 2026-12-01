@@ -2,7 +2,7 @@
 
 在 Windows 或 macOS 上，通过您自己的 Xray 配置和订阅为 Google Chrome 建立连接。
 
-**版本 0.7.11** · **Chrome 116 或更高版本**
+**版本 0.7.12** · **Chrome 116 或更高版本**
 
 🛒 [Chrome 应用商店](https://chromewebstore.google.com/detail/lifddnekhjaikimaajejkdbhfnifpcoo) · 🚀 [GitHub 发行版](https://github.com/pesarakloo/xray-for-chrome/releases) · 🛠️ [安装](#安装) · 🌐 [English](README.md) · [فارسی](README.fa.md) · [Русский](README.ru.md)
 

@@ -1,3 +1,9 @@
+# 0.7.12 — 2026-12-02
+
+- Add Russian and Simplified Chinese for the extension, setup guide, error messages, and privacy page.
+- Save the selected language across popup sessions and fit longer labels in narrow layouts.
+- Add Russian and Simplified Chinese READMEs with links between all four languages.
+
 # 0.7.11 — 2026-11-30
 
 - Place Ping test and Report error at the reading start in each language, with protocol details and the Xray core version opposite.

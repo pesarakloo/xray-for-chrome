@@ -2,7 +2,7 @@
 
 اتصال مرورگر کروم را در ویندوز یا مک از طریق کانفیگ یا اشتراک Xray خودتان مدیریت کنید.
 
-**نسخهٔ 0.7.11** · **کروم ۱۱۶ یا جدیدتر**
+**نسخهٔ 0.7.12** · **کروم ۱۱۶ یا جدیدتر**
 
 🛒 [فروشگاه وب کروم](https://chromewebstore.google.com/detail/lifddnekhjaikimaajejkdbhfnifpcoo) · 🚀 [دریافت نسخه‌ها از گیت‌هاب](https://github.com/pesarakloo/xray-for-chrome/releases) · 🛠️ [راهنمای نصب](#نصب) · 🌐 [English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 

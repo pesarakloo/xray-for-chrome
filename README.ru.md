@@ -2,7 +2,7 @@
 
 Подключайтесь через свои профили и подписки Xray в Google Chrome на Windows и macOS.
 
-**Версия 0.7.11** · **Chrome 116 или новее**
+**Версия 0.7.12** · **Chrome 116 или новее**
 
 🛒 [Интернет-магазин Chrome](https://chromewebstore.google.com/detail/lifddnekhjaikimaajejkdbhfnifpcoo) · 🚀 [Релизы на GitHub](https://github.com/pesarakloo/xray-for-chrome/releases) · 🛠️ [Установка](#установка) · 🌐 [English](README.md) · [فارسی](README.fa.md) · [简体中文](README.zh-CN.md)
 

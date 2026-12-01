@@ -2,7 +2,7 @@
 
 Connect Google Chrome through your own Xray profiles and subscriptions on Windows or macOS.
 
-**Version 0.7.11** · **Chrome 116 or later**
+**Version 0.7.12** · **Chrome 116 or later**
 
 🛒 [Chrome Web Store](https://chromewebstore.google.com/detail/lifddnekhjaikimaajejkdbhfnifpcoo) · 🚀 [GitHub Releases](https://github.com/pesarakloo/xray-for-chrome/releases) · 🛠️ [Installation](#installation) · 🌐 [فارسی](README.fa.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
