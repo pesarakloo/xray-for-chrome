@@ -18,7 +18,7 @@ assert not manifest.get('host_permissions'), 'Host access must remain optional'
 assert manifest['optional_host_permissions'] == ['https://*/*']
 for path in [manifest['background']['service_worker'], manifest['action']['default_popup'], *manifest['icons'].values(), 'privacy.html']:
     assert (extension / path).is_file(), f'Missing extension file: {path}'
-for language in ['fa', 'en']:
+for language in ['en', 'fa', 'ru', 'zh_CN']:
     messages = json.loads((extension / '_locales' / language / 'messages.json').read_text(encoding='utf-8'))
     assert 0 < len(messages['appDescription']['message']) <= 132
 

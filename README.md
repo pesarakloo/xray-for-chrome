@@ -4,7 +4,7 @@ Connect Google Chrome through your own Xray profiles and subscriptions on Window
 
 **Version 0.7.11** · **Chrome 116 or later**
 
-🛒 [Chrome Web Store](https://chromewebstore.google.com/detail/lifddnekhjaikimaajejkdbhfnifpcoo) · 🚀 [GitHub Releases](https://github.com/pesarakloo/xray-for-chrome/releases) · 🛠️ [Installation](#installation) · 🌐 [فارسی](README.fa.md)
+🛒 [Chrome Web Store](https://chromewebstore.google.com/detail/lifddnekhjaikimaajejkdbhfnifpcoo) · 🚀 [GitHub Releases](https://github.com/pesarakloo/xray-for-chrome/releases) · 🛠️ [Installation](#installation) · 🌐 [فارسی](README.fa.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
 ## Interface preview
 
@@ -17,7 +17,7 @@ Connect Google Chrome through your own Xray profiles and subscriptions on Window
 3. **Manage subscriptions.** Add a direct HTTPS subscription from Marzban, PasarGuard, or another compatible provider. Refresh and remove subscriptions from **Manage**.
 4. **Compare profile latency.** Run individual or batch HTTPS latency tests, with up to two running at once. Check results before choosing a profile and stop the queue when you need to.
 5. **Split traffic by domain.** Send selected sites through your regular connection while other proxied Chrome traffic uses your chosen profile.
-6. **Switch between English and Persian.** Your language choice is saved on the device. Profiles with a supported country marker in their name display a flag.
+6. **Choose English, Persian, Russian or Simplified Chinese.** Your language choice is saved on the device. Profiles with a supported country marker in their name display a flag.
 7. **Set up and troubleshoot in the extension.** Copy the companion install command from **Setup** and check the installed Xray version or open **Diagnostics** in **Connect**.
 
 ## Installation

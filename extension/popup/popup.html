@@ -16,7 +16,12 @@
         <img alt="" height="34" src="../assets/icon-128.png" width="34">
         <h1 dir="ltr">Xray for Chrome</h1>
       </div>
-      <button aria-label="تغییر زبان به فارسی" class="language-button" id="languageButton" lang="fa" type="button">فارسی</button>
+      <select aria-label="Language" class="language-select" data-i18n-aria-label="زبان" id="languageSelect" disabled>
+        <option value="en" lang="en">English</option>
+        <option value="fa" lang="fa">فارسی</option>
+        <option value="ru" lang="ru">Русский</option>
+        <option value="zh-CN" lang="zh-CN">简体中文</option>
+      </select>
     </header>
     <nav aria-label="بخش‌های افزونه" class="tabs" data-i18n-aria-label="بخش‌های افزونه">
       <button class="tab active" data-tab="connect" type="button"><span aria-hidden="true" class="ui-icon icon-bolt"></span><span data-i18n="اتصال">اتصال</span></button>

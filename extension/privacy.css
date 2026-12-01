@@ -17,13 +17,12 @@ body {
 }
 
 main { max-width: 1020px; margin: auto; padding: 22px 20px 32px; }
-.language-switch { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 9px; }
+.language-switch { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-bottom: 9px; }
 a { color: #b5cefa; }
 a:focus-visible { outline: 2px solid #a3caff; outline-offset: 3px; }
 .language-switch a { padding: 2px 9px; border: 1px solid #405779; border-radius: 6px; background: #17253d; text-decoration: none; font-size: 11px; }
-#fa { display: none; }
-body:has(#fa:target, #fa :target) #en { display: none; }
-body:has(#fa:target, #fa :target) #fa { display: block; }
+.policy:not(#en):not(:target, :has(:target)),
+body:has(.policy:not(#en):target, .policy:not(#en) :target) #en { display: none; }
 
 .privacy-hero {
   display: flex;

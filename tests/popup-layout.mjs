@@ -100,7 +100,13 @@ async function checkGuideScroll(page) {
   assert.equal(await page.$eval("#tab-guide", (panel) => panel.scrollTop), 0);
 }
 
-test("Chrome toolbar popup keeps its size and fits the tabs in both languages", { timeout: 70_000 }, async () => {
+async function chooseLanguage(page, language) {
+  await page.waitForSelector("#languageSelect:enabled");
+  assert.deepEqual(await page.select("#languageSelect", language), [language]);
+  await page.waitForFunction((lang) => document.documentElement.lang === lang, {}, language);
+}
+
+test("Chrome toolbar popup keeps its size and fits the tabs in all four languages", { timeout: 70_000 }, async () => {
   const browser = await puppeteer.launch({
     headless: false,
     defaultViewport: null,
@@ -116,6 +122,14 @@ test("Chrome toolbar popup keeps its size and fits the tabs in both languages", 
     const controller = await browser.newPage();
     await controller.goto(extensionOrigin + "/privacy.html");
     assert.match(await controller.$eval("body", (body) => getComputedStyle(body).backgroundImage), /orbit\.webp/);
+    for (const language of ["fa", "ru", "zh-CN", "en"]) {
+      await controller.goto(extensionOrigin + "/privacy.html#" + language);
+      const visiblePolicies = () => controller.$$eval(".policy", (sections) =>
+        sections.filter((section) => section.getClientRects().length > 0).map((section) => section.id));
+      assert.deepEqual(await visiblePolicies(), [language]);
+      await controller.click("#" + language + " .policy-nav a");
+      assert.deepEqual(await visiblePolicies(), [language]);
+    }
     await controller.evaluate(() => chrome.action.openPopup());
     const popupTarget = await browser.waitForTarget(
       (target) => target.type() === "page" && target.url() === popupUrl,
@@ -126,9 +140,17 @@ test("Chrome toolbar popup keeps its size and fits the tabs in both languages", 
     const initial = await popup.evaluate(() => ({ width: innerWidth, height: innerHeight }));
     assert.ok(Math.abs(initial.width - 442) <= 2 && Math.abs(initial.height - 540) <= 2, JSON.stringify(initial));
     await checkTabs(popup);
-    await popup.$eval("#languageButton", (button) => button.click());
-    await popup.waitForFunction(() => document.documentElement.lang === "fa");
-    await checkTabs(popup);
+    for (const [language, direction, connectLabel] of [
+      ["ru", "ltr", "Подключение"],
+      ["zh-CN", "ltr", "连接"],
+      ["fa", "rtl", "اتصال"],
+    ]) {
+      await chooseLanguage(popup, language);
+      assert.equal(await popup.$eval("html", (html) => html.dir), direction);
+      assert.equal(await popup.$eval("#nav-connect", (tab) => tab.textContent.trim()), connectLabel);
+      await checkTabs(popup);
+      assert.deepEqual(await popup.evaluate(() => ({ width: innerWidth, height: innerHeight })), initial);
+    }
     await checkGuideScroll(popup);
     assert.deepEqual(await popup.evaluate(() => ({ width: innerWidth, height: innerHeight })), initial);
 
@@ -167,8 +189,14 @@ test("Chrome toolbar popup keeps its size and fits the tabs in both languages", 
     assert.equal(await narrow.$eval(".engine-info", (line) => line.innerText.trim().replace(/\s+/g, " ")), "نسخهٔ ایکس‌ری 26.11.9");
     await checkTabs(narrow);
     await checkGuideScroll(narrow);
-    await narrow.$eval("#languageButton", (button) => button.click());
-    await narrow.waitForFunction(() => document.documentElement.lang === "en");
+    for (const language of ["ru", "zh-CN"]) {
+      await chooseLanguage(narrow, language);
+      await narrow.reload();
+      await narrow.waitForFunction((lang) => document.documentElement.lang === lang, {}, language);
+      await checkTabs(narrow);
+      assert.equal(await narrow.$eval("#privacyLink", (link) => link.hash), "#" + language);
+    }
+    await chooseLanguage(narrow, "en");
     assert.equal(await narrow.$eval(".engine-info", (line) => line.innerText.trim().replace(/\s+/g, " ")), "Xray Version 26.11.9");
     await checkTabs(narrow);
 
@@ -221,8 +249,12 @@ test("Chrome toolbar popup keeps its size and fits the tabs in both languages", 
 
     await narrow.select("#profileSelect", options[0]);
     await checkConnectDirection(narrow, "ltr");
-    await narrow.$eval("#languageButton", (button) => button.click());
-    await narrow.waitForFunction(() => document.documentElement.dir === "rtl");
+    for (const language of ["ru", "zh-CN"]) {
+      await chooseLanguage(narrow, language);
+      await checkTabs(narrow);
+    }
+    await narrow.$eval("#nav-connect", (tab) => tab.click());
+    await chooseLanguage(narrow, "fa");
     await checkConnectDirection(narrow, "rtl");
 
     const reportIcon = "#showLogsButton .icon-info-circle";

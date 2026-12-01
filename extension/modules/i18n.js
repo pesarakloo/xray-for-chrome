@@ -1,3 +1,6 @@
+import { russian } from "./translations/ru.js";
+import { simplifiedChinese } from "./translations/zh-CN.js";
+
 // All translations are bundled locally. English is the first-run language,
 // independent of the browser locale. Profile names and raw diagnostics are never rewritten.
 export const english = {
@@ -339,42 +342,62 @@ export const english = {
   "Xray نصب نیست": "Xray is not installed.",
   "برای چسباندن، دسترسی خواندن کلیپ‌بورد را در Chrome تأیید کنید.": "Allow Chrome clipboard access to use Paste.",
   "کلیپ‌بورد خالی است.": "The clipboard is empty.",
-  "برای چسباندن در فیلد از Ctrl+V یا ⌘V استفاده کنید.": "Press Ctrl+V or ⌘V to paste into this field."
+  "برای چسباندن در فیلد از Ctrl+V یا ⌘V استفاده کنید.": "Press Ctrl+V or ⌘V to paste into this field.",
+  "زبان": "Language",
+  "نشانی سایت در خط {line} معتبر نیست.": "Invalid website address on line {line}.",
+  "خطای دریافت سابسکریپشن: HTTP {code}": "Subscription request failed: HTTP {code}",
+  "ترنسپورت «{value}» فعلاً پشتیبانی نمی‌شود.": "Transport “{value}” is not supported.",
+  "امنیت «{value}» پشتیبانی نمی‌شود.": "Security mode “{value}” is not supported.",
+  "کانفیگ توسط Xray رد شد: {value}": "Xray rejected the configuration: {value}"
 };
+
+const languages = {
+  en: { locale: "en-US", translations: english },
+  fa: { locale: "fa-IR" },
+  ru: { locale: "ru-RU", translations: russian },
+  "zh-CN": { locale: "zh-CN", translations: simplifiedChinese }
+};
+
+const errorPatterns = [
+  [/^نشانی سایت در خط (\d+) معتبر نیست\.$/, "نشانی سایت در خط {line} معتبر نیست.", "line"],
+  [/^خطای دریافت سابسکریپشن: HTTP (\d+)$/, "خطای دریافت سابسکریپشن: HTTP {code}", "code"],
+  [/^ترنسپورت «(.*)» فعلاً پشتیبانی نمی‌شود\.$/, "ترنسپورت «{value}» فعلاً پشتیبانی نمی‌شود.", "value"],
+  [/^امنیت «(.*)» پشتیبانی نمی‌شود\.$/, "امنیت «{value}» پشتیبانی نمی‌شود.", "value"],
+  [/^کانفیگ توسط Xray رد شد: ([\s\S]*)$/, "کانفیگ توسط Xray رد شد: {value}", "value"]
+];
+
 let language = "en";
 export const getLanguage = () => language;
-export const locale = () => language === "en" ? "en-US" : "fa-IR";
-export const setLanguage = (value) => { language = value === "en" ? "en" : "fa"; };
+export const locale = () => languages[language].locale;
+export function setLanguage(value) {
+  language = typeof value === "string" && Object.hasOwn(languages, value) ? value : "fa";
+}
+
 export function t(source, values = {}) {
-  const text = language === "en" ? (english[source] ?? source) : source;
+  const { translations } = languages[language];
+  const text = translations && Object.hasOwn(translations, source) ? translations[source] : source;
   return text.replace(/\{(\w+)\}/g, (match, key) => String(values[key] ?? match));
 }
+
 export function localizeError(message) {
   const text = String(message || "خطای ناشناخته");
-  if (language !== "en") return text;
-  if (english[text]) return english[text];
-  const patterns = [
-    [/^نشانی سایت در خط (\d+) معتبر نیست\.$/, (_, line) => `Invalid website address on line ${line}.`],
-    [/^خطای دریافت سابسکریپشن: HTTP (\d+)$/, (_, code) => `Subscription request failed: HTTP ${code}`],
-    [/^ترنسپورت «(.*)» فعلاً پشتیبانی نمی‌شود\.$/, (_, value) => `Transport “${value}” is not supported.`],
-    [/^امنیت «(.*)» پشتیبانی نمی‌شود\.$/, (_, value) => `Security mode “${value}” is not supported.`],
-    [/^کانفیگ توسط Xray رد شد: ([\s\S]*)$/, (_, value) => `Xray rejected the configuration: ${value}`]
-  ];
-  for (const [pattern, replacement] of patterns) if (pattern.test(text)) return text.replace(pattern, replacement);
-  return text; // Preserve third-party diagnostic details verbatim.
+  const { translations } = languages[language];
+  if (!translations) return text;
+  if (Object.hasOwn(translations, text)) return translations[text];
+  for (const [pattern, source, field] of errorPatterns) {
+    const match = text.match(pattern);
+    if (match) return t(source, { [field]: match[1] });
+  }
+  return text;
 }
+
 export function applyTranslations(root = document) {
   root.documentElement.lang = language;
-  root.documentElement.dir = language === "en" ? "ltr" : "rtl";
+  root.documentElement.dir = language === "fa" ? "rtl" : "ltr";
   for (const node of root.querySelectorAll("[data-i18n]")) node.textContent = t(node.getAttribute("data-i18n"));
   for (const attr of ["placeholder", "aria-label", "title"]) {
     for (const node of root.querySelectorAll(`[data-i18n-${attr}]`)) node.setAttribute(attr, t(node.getAttribute(`data-i18n-${attr}`)));
   }
-  const button = root.querySelector("#languageButton");
-  if (button) {
-    button.textContent = language === "fa" ? "EN" : "فارسی";
-    button.lang = language === "fa" ? "en" : "fa";
-    button.setAttribute("aria-label", language === "fa" ? "Switch to English" : "تغییر زبان به فارسی");
-    button.title = button.getAttribute("aria-label");
-  }
+  const select = root.querySelector("#languageSelect");
+  if (select) select.value = language;
 }

@@ -6,7 +6,9 @@ let toastTimer;
 let pingTimer;
 let pingStarting = false;
 let pendingActions = 0;
+let updatingLanguage = true;
 let routingDirty = false;
+const languageSelect = $("#languageSelect");
 const tabs = [...document.querySelectorAll(".tab")];
 const panels = [...document.querySelectorAll(".tab-panel")];
 const SUBSCRIPTION_DRAFT_KEY = "subscriptionDraft";
@@ -47,7 +49,7 @@ async function busy(button, task) {
   label.className = "busy-label";
   label.textContent = t("کمی صبر کنید…");
   pendingActions++;
-  $("#languageButton").disabled = true;
+  languageSelect.disabled = true;
   button.disabled = true;
   button.classList.add("is-busy");
   button.append(oldContent, label);
@@ -57,7 +59,7 @@ async function busy(button, task) {
     button.classList.remove("is-busy");
     button.replaceChildren(...oldContent.childNodes);
     pendingActions--;
-    $("#languageButton").disabled = pendingActions > 0;
+    languageSelect.disabled = updatingLanguage || pendingActions > 0;
   }
 }
 
@@ -504,7 +506,7 @@ tabs.forEach((tab, index) => {
   tab.addEventListener("click", () => activateTab(tab.dataset.tab));
   tab.addEventListener("keydown", (event) => {
     let next;
-    const rtl = getLanguage() === "fa";
+    const rtl = document.documentElement.dir === "rtl";
     if (event.key === "ArrowLeft") next = (index + (rtl ? 1 : tabs.length - 1)) % tabs.length;
     if (event.key === "ArrowRight") next = (index + (rtl ? tabs.length - 1 : 1)) % tabs.length;
     if (event.key === "Home") next = 0;
@@ -603,7 +605,13 @@ $("#showLogsButton").addEventListener("click", async () => {
   }
   try {
     const response = await send("logs");
-    box.textContent = response.logs || t("گزارشی ثبت نشده است.");
+    if (response.logs) {
+      box.removeAttribute("data-i18n");
+      box.textContent = response.logs;
+    } else {
+      box.dataset.i18n = "گزارشی ثبت نشده است.";
+      box.textContent = t(box.dataset.i18n);
+    }
     box.classList.remove("hidden");
     label.textContent = t("بستن گزارش");
     button.setAttribute("aria-expanded", "true");
@@ -641,6 +649,8 @@ async function initializeLanguage() {
   try { saved = await chrome.storage.local.get("uiLanguage"); } catch { /* English fallback. */ }
   setLanguage(saved.uiLanguage || "en");
   translateView();
+  updatingLanguage = false;
+  languageSelect.disabled = pendingActions > 0;
 }
 
 initializeLanguage().then(async () => {
@@ -649,11 +659,11 @@ initializeLanguage().then(async () => {
   startPings({ missingOnly: true });
 }).catch((error) => toast(error.message, true));
 
-$("#languageButton").addEventListener("click", async () => {
-  const button = $("#languageButton");
-  button.disabled = true;
+languageSelect.addEventListener("change", async () => {
+  const next = languageSelect.value;
+  updatingLanguage = true;
+  languageSelect.disabled = true;
   try {
-    const next = getLanguage() === "fa" ? "en" : "fa";
     await chrome.storage.local.set({ uiLanguage: next });
     setLanguage(next);
     translateView();
@@ -662,6 +672,11 @@ $("#languageButton").addEventListener("click", async () => {
     $("#toast").classList.remove("show");
     $("#guide-copy-status").textContent = "";
     await checkEngine();
-  } catch { toast(t("زبان ذخیره نشد؛ دوباره تلاش کنید."), true); }
-  finally { button.disabled = pendingActions > 0; }
+  } catch {
+    languageSelect.value = getLanguage();
+    toast(t("زبان ذخیره نشد؛ دوباره تلاش کنید."), true);
+  } finally {
+    updatingLanguage = false;
+    languageSelect.disabled = pendingActions > 0;
+  }
 });
