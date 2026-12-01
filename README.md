@@ -4,7 +4,7 @@ Connect Google Chrome through your own Xray profiles and subscriptions on Window
 
 **Version 0.7.11** · **Chrome 116 or later**
 
-[Chrome Web Store](https://chromewebstore.google.com/detail/lifddnekhjaikimaajejkdbhfnifpcoo) · [GitHub Releases](https://github.com/pesarakloo/xray-for-chrome/releases) · [Installation](#installation) · [فارسی](README.fa.md)
+🛒 [Chrome Web Store](https://chromewebstore.google.com/detail/lifddnekhjaikimaajejkdbhfnifpcoo) · 🚀 [GitHub Releases](https://github.com/pesarakloo/xray-for-chrome/releases) · 🛠️ [Installation](#installation) · 🌐 [فارسی](README.fa.md)
 
 ## Interface preview
 
@@ -44,8 +44,7 @@ You need the Chrome extension, the companion app for your operating system, and 
 
 The companion installs under your user account. A fresh setup downloads the pinned Xray **26.11.9** build from GitHub. On Windows, standard installs upgrade older cores and retain a core at the pinned version or newer. The macOS installer selects the Intel or Apple Silicon build and uses built-in system tools.
 
-<details>
-<summary>Manual installer commands and local core files</summary>
+### Manual installer commands and local core files
 
 For the bundled GitHub extension ID, use the following base commands from the extracted project root. For the Store package or a different extension ID, copy the full command from the installed extension's **Setup** tab.
 
@@ -70,8 +69,6 @@ If the automatic download fails, download and extract the official core for your
 
 On Windows, `-ForceDownload` replaces the installed core with the pinned build. Use it without `-SkipDownload` or `-XrayExe`. On macOS, run the regular install command to download the pinned build again.
 
-</details>
-
 ## Add a profile and connect
 
 - **Profile links.** Open **Add**, paste one link per line in **Add profiles**, and select **Add profiles**.
@@ -91,8 +88,7 @@ Open **Connect**, choose a profile, and select **Connect**. Use **Test latency**
 
 Subscriptions contain a plain-text list with one profile link per line or that list encoded in Base64. Start with the provider's fixed HTTPS subscription URL. For format-related failures, the extension can try link-list endpoints on the same origin. Compatible explicit endpoints include Marzban's `/v2ray` and PasarGuard's `/links` or `/links_base64`.
 
-<details>
-<summary>Transport and TLS compatibility</summary>
+### Transport and TLS compatibility
 
 | Transport | Recognized values |
 | --- | --- |
@@ -107,8 +103,6 @@ Subscriptions contain a plain-text list with one profile link per line or that l
 Legacy `http` and `h2` values are interpreted as XHTTP. Available features depend on the protocol, the installed core, and the settings offered by your provider. The parser reads TLS and REALITY settings, SNI, ALPN, fingerprints, path, host, service name, and XHTTP extras. Shadowsocks plugin conversion is limited to `obfs-local;obfs=http`, which maps to RAW HTTP settings.
 
 Hysteria2 links can carry SNI, ALPN, ECH, alternate certificate verification names, SHA-256 certificate pins in hex or Base64, and packet-size and port-hopping options exported by 3x-ui. With Xray 26.11.9, use a trusted certificate or a SHA-256 pin in place of the removed `allowInsecure` option.
-
-</details>
 
 ## Split tunneling
 
@@ -183,8 +177,7 @@ Include the extension and core versions, operating system, protocol, and error t
 
 ## Development
 
-<details>
-<summary>Project layout, local preview, tests, and packaging</summary>
+### Project structure
 
 | Path | Contents |
 | --- | --- |
@@ -194,11 +187,15 @@ Include the extension and core versions, operating system, protocol, and error t
 | `tests/` | Automated tests |
 | `downloads/` | Companion ZIPs and checksums |
 
+### Local preview
+
 Run the local preview with Node.js 22 or later. It serves the extension interface with sample data and simulated connections on port 4173.
 
 ```sh
 npm run dev
 ```
+
+### Tests
 
 Run the JavaScript tests and syntax checks from the project root.
 
@@ -208,6 +205,8 @@ npm run check
 ```
 
 The optional `npm run test:mac-helper` check uses Python 3 and zsh. Verify install and connection behavior on both target platforms with a valid profile before publishing.
+
+### Packaging
 
 Rebuild the companion downloads and checksums after changing native hosts or launcher scripts.
 
@@ -224,5 +223,3 @@ npm run release -- --output /path/to/store.zip --github-output /path/to/github.z
 GitHub Actions runs checks before publishing packages from a numeric tag matching the manifest or a main-branch commit titled `Publish release <version>`. Upload the Chrome Web Store ZIP to the existing store item after updating the companion ZIPs in `downloads/`.
 
 [Third-party notices and interface asset licenses](THIRD-PARTY-NOTICES.md)
-
-</details>
