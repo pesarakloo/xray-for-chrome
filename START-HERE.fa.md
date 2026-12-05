@@ -1,4 +1,4 @@
-# AniVPN-for-chrome نسخهٔ 0.7.14
+# AniVPN for Chrome نسخهٔ 0.7.14
 
 [English](START-HERE.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 

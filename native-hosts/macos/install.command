@@ -169,7 +169,7 @@ HOST_PATH_JSON="${HOST_PATH_JSON//\"/\\\"}"
 cat > "$MANIFEST_PATH" <<EOF
 {
   "name": "$HOST_NAME",
-  "description": "AniVPN-for-chrome companion",
+  "description": "AniVPN for Chrome companion",
   "path": "$HOST_PATH_JSON",
   "type": "stdio",
   "allowed_origins": [

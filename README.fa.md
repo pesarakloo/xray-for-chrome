@@ -1,4 +1,4 @@
-# AniVPN-for-chrome
+# AniVPN for Chrome
 
 <img src="extension/assets/icon-128.png" alt="AniVPN" width="56" height="56">
 
@@ -10,7 +10,7 @@
 
 ## نمای کلی رابط افزونه
 
-![صفحه‌های اتصال، افزودن و مدیریت در AniVPN-for-chrome نسخهٔ 0.7.13](docs/screenshots/anivpn-for-chrome-0.7.13-overview.jpg)
+![صفحه‌های اتصال، افزودن و مدیریت در AniVPN for Chrome نسخهٔ 0.7.13](docs/screenshots/anivpn-for-chrome-0.7.13-overview.jpg)
 
 ## امکانات
 
@@ -34,7 +34,7 @@
 ### ۱. نصب افزونه
 
 - **فروشگاه وب کروم.** دکمهٔ **Add to Chrome** و سپس **Add extension** را بزنید. [صفحهٔ افزونه در فروشگاه](https://chromewebstore.google.com/detail/lifddnekhjaikimaajejkdbhfnifpcoo)
-- **گیت‌هاب.** بستهٔ کامل با پسوند `-github.zip` را دریافت و استخراج کنید. در `chrome://extensions` حالت **Developer mode** را روشن کنید، **Load unpacked** را بزنید و پوشهٔ `extension` را انتخاب کنید. پوشهٔ استخراج‌شده را در همین مسیر نگه دارید. [دانلود بستهٔ گیت‌هاب](https://github.com/pesarakloo/AniVPN-for-chrome/releases)
+- **گیت‌هاب.** بستهٔ کامل با پسوند `_GitHub.zip` را دریافت و استخراج کنید. در `chrome://extensions` حالت **Developer mode** را روشن کنید، **Load unpacked** را بزنید و پوشهٔ `extension` را انتخاب کنید. پوشهٔ استخراج‌شده را در همین مسیر نگه دارید. [دانلود بستهٔ گیت‌هاب](https://github.com/pesarakloo/AniVPN-for-chrome/releases)
 
 ### ۲. نصب برنامهٔ مکمل
 

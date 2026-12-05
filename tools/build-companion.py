@@ -19,7 +19,7 @@ core_version = core_version_file.read_text(encoding='ascii').strip()
 release = root / 'downloads'
 release.mkdir(exist_ok=True)
 
-WINDOWS_README = f"""AniVPN-for-chrome - Windows companion (package v{version})
+WINDOWS_README = f"""AniVPN for Chrome - Windows companion (package v{version})
 
 1. Open the installed extension > Setup > Chrome Web Store > Windows.
 2. Download and fully extract this ZIP. Open the folder containing install-windows.cmd.
@@ -36,7 +36,7 @@ For the full GitHub project instead of this small ZIP, choose GitHub installatio
 in the guide. Persian instructions: README.fa.txt
 """
 
-MACOS_README = f"""AniVPN-for-chrome - macOS companion (package v{version})
+MACOS_README = f"""AniVPN for Chrome - macOS companion (package v{version})
 
 1. Open the installed extension > Setup > Chrome Web Store > macOS.
 2. Extract this ZIP. Open the folder containing install.command.
@@ -53,7 +53,7 @@ For the full GitHub project, choose GitHub installation in the guide; its Mac
 scripts are under native-hosts/macos/ instead. Persian instructions: README.fa.txt
 """
 
-WINDOWS_README_FA = f"""برنامه مکمل ویندوز AniVPN-for-chrome — نسخه بسته {version}
+WINDOWS_README_FA = f"""برنامه مکمل ویندوز AniVPN for Chrome — نسخه بسته {version}
 
 ۱. در افزونه نصب‌شده، آموزش ← فروشگاه وب کروم ← ویندوز را انتخاب کنید.
 ۲. ZIP را کامل استخراج کنید و پوشه دارای install-windows.cmd را باز کنید.
@@ -69,7 +69,7 @@ WINDOWS_README_FA = f"""برنامه مکمل ویندوز AniVPN-for-chrome —
 نسخه انگلیسی: README.txt
 """
 
-MACOS_README_FA = f"""برنامه مکمل مک AniVPN-for-chrome — نسخه بسته {version}
+MACOS_README_FA = f"""برنامه مکمل مک AniVPN for Chrome — نسخه بسته {version}
 
 ۱. در افزونه نصب‌شده، آموزش ← فروشگاه وب کروم ← مک را انتخاب کنید.
 ۲. ZIP را استخراج و پوشه دارای install.command را باز کنید.

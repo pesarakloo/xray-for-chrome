@@ -1,4 +1,4 @@
-name: Verify and package AniVPN-for-chrome
+name: Verify and package AniVPN for Chrome
 
 on:
   push:
@@ -38,8 +38,8 @@ jobs:
           output="$RUNNER_TEMP/anivpn-release"
           mkdir -p "$output"
           npm run release -- \
-            --output "$output/anivpn-for-chrome-v$version-chrome-web-store.zip" \
-            --github-output "$output/anivpn-for-chrome-v$version-github.zip"
+            --output "$output/AniVPN_for_Chrome_${version}_Chrome_Web_Store.zip" \
+            --github-output "$output/AniVPN_for_Chrome_${version}_GitHub.zip"
           (cd "$output" && sha256sum ./*.zip > SHA256SUMS.txt)
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "path=$output" >> "$GITHUB_OUTPUT"
@@ -104,6 +104,7 @@ jobs:
           RELEASE_VERSION: ${{ needs.package.outputs.version }}
           RELEASE_REQUEST: ${{ github.event.head_commit.message }}
         run: |
+          release_title="AniVPN for Chrome v$RELEASE_VERSION"
           if [[ "$GITHUB_REF_TYPE" != tag ]]; then
             read -r title <<< "$RELEASE_REQUEST"
             if [[ "$title" == "Refresh release $RELEASE_VERSION" ]]; then
@@ -113,10 +114,20 @@ jobs:
               [[ "$(gh api "$release_api" --jq '.tag_name')" == "$RELEASE_VERSION" ]]
               [[ "$(gh api "$release_api" --jq '.immutable // false')" == "false" ]]
               (cd release-packages && sha256sum -c SHA256SUMS.txt)
+              gh release upload "$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" --clobber release-packages/*.zip
               gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$RELEASE_VERSION" \
                 --raw-field "sha=$GITHUB_SHA" --field force=false --silent
-              gh release upload "$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" --clobber release-packages/*
-              gh release edit "$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" --notes-file "$notes_file"
+              gh release upload "$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" --clobber release-packages/SHA256SUMS.txt
+              gh release edit "$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" --title "$release_title" --notes-file "$notes_file"
+              asset_names=$(gh release view "$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+              for package in release-packages/*; do
+                grep -Fxq -- "${package##*/}" <<< "$asset_names"
+              done
+              for legacy_name in "anivpn-for-chrome-v$RELEASE_VERSION-chrome-web-store.zip" "anivpn-for-chrome-v$RELEASE_VERSION-github.zip"; do
+                if grep -Fxq -- "$legacy_name" <<< "$asset_names"; then
+                  gh release delete-asset "$RELEASE_VERSION" "$legacy_name" --repo "$GITHUB_REPOSITORY" --yes
+                fi
+              done
               exit 0
             fi
             [[ "$title" == "Publish release $RELEASE_VERSION" ]]
@@ -134,4 +145,4 @@ jobs:
             notes=(--notes-file "docs/releases/$RELEASE_VERSION.md")
           fi
           gh release create "$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "v$RELEASE_VERSION" "${notes[@]}" release-packages/*
+            --title "$release_title" "${notes[@]}" release-packages/*

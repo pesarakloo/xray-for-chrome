@@ -1,4 +1,4 @@
-# Privacy policy — AniVPN-for-chrome
+# Privacy policy — AniVPN for Chrome
 
 [فارسی](PRIVACY.fa.md)
 
@@ -6,7 +6,7 @@ Version 0.7.14 · Updated: 2026-12-06
 
 ## Purpose and scope
 
-AniVPN-for-chrome, by Anisoft, manages profiles and subscriptions and configures a proxy for the regular Chrome profile on Windows and macOS. A separate companion app runs locally. This project does not supply a VPN service, servers or subscriptions.
+AniVPN for Chrome, by Anisoft, manages profiles and subscriptions and configures a proxy for the regular Chrome profile on Windows and macOS. A separate companion app runs locally. This project does not supply a VPN service, servers or subscriptions.
 
 ## Local data
 

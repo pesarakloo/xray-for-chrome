@@ -2,6 +2,7 @@
 
 - Fix the Telegram channel link and show `@anivpn` in About.
 - Update the support and privacy links to use the current Telegram channel.
+- Use AniVPN for Chrome in the extension and update the release ZIP filenames.
 
 # 0.7.13 — 2026-12-06
 

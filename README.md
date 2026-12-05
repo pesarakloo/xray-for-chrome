@@ -1,4 +1,4 @@
-# AniVPN-for-chrome
+# AniVPN for Chrome
 
 <img src="extension/assets/icon-128.png" alt="AniVPN" width="56" height="56">
 
@@ -10,7 +10,7 @@ Connect Google Chrome through your own Xray profiles and subscriptions on Window
 
 ## Interface preview
 
-![Connect, Add, and Manage screens in AniVPN-for-chrome 0.7.13](docs/screenshots/anivpn-for-chrome-0.7.13-overview.jpg)
+![Connect, Add, and Manage screens in AniVPN for Chrome 0.7.13](docs/screenshots/anivpn-for-chrome-0.7.13-overview.jpg)
 
 ## Features
 
@@ -34,7 +34,7 @@ You need the Chrome extension, the companion app for your operating system, and 
 ### 1. Install the extension
 
 - **Chrome Web Store.** Select **Add to Chrome**, then **Add extension**. [Open the store listing](https://chromewebstore.google.com/detail/lifddnekhjaikimaajejkdbhfnifpcoo)
-- **GitHub.** Download and extract the full `-github.zip` release package. Open `chrome://extensions`, enable **Developer mode**, select **Load unpacked**, and choose the `extension` folder. Keep the extracted project at that path. [Download the GitHub package](https://github.com/pesarakloo/AniVPN-for-chrome/releases)
+- **GitHub.** Download and extract the full `_GitHub.zip` release package. Open `chrome://extensions`, enable **Developer mode**, select **Load unpacked**, and choose the `extension` folder. Keep the extracted project at that path. [Download the GitHub package](https://github.com/pesarakloo/AniVPN-for-chrome/releases)
 
 ### 2. Install the companion app
 

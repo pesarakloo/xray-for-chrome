@@ -28,7 +28,8 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--output', type=Path, help='Destination ZIP path (defaults to next to the project folder).')
 parser.add_argument('--github-output', type=Path, help='Also archive the checked-out commit for GitHub.')
 args = parser.parse_args()
-target = (args.output or root.parent / f"anivpn-for-chrome-v{manifest['version']}-chrome-web-store.zip").resolve()
+archive_prefix = f"AniVPN_for_Chrome_{manifest['version']}"
+target = (args.output or root.parent / f'{archive_prefix}_Chrome_Web_Store.zip').resolve()
 if target == extension or extension in target.parents:
     parser.error('The output must be outside the extension folder.')
 github_target = args.github_output.resolve() if args.github_output else None
@@ -64,7 +65,7 @@ print(f'{target}: {target.stat().st_size} bytes; SHA-256 {digest}')
 
 if github_target:
     version = manifest['version']
-    prefix = f'anivpn-for-chrome-{version}/'
+    prefix = f'{archive_prefix}/'
     github_target.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(
         ['git', 'archive', '--format=zip', f'--prefix={prefix}', f'--output={github_target}', 'HEAD'],

@@ -1,4 +1,4 @@
-# AniVPN-for-chrome
+# AniVPN for Chrome
 
 <img src="extension/assets/icon-128.png" alt="AniVPN" width="56" height="56">
 
@@ -10,7 +10,7 @@
 
 ## 界面预览
 
-![AniVPN-for-chrome 0.7.13 的连接、添加和管理页面](docs/screenshots/anivpn-for-chrome-0.7.13-overview.jpg)
+![AniVPN for Chrome 0.7.13 的连接、添加和管理页面](docs/screenshots/anivpn-for-chrome-0.7.13-overview.jpg)
 
 ## 功能
 
@@ -34,7 +34,7 @@
 ### 1. 安装扩展
 
 - **Chrome 应用商店。** 点击 **添加至 Chrome**，再点击 **添加扩展程序**。[打开商店页面](https://chromewebstore.google.com/detail/lifddnekhjaikimaajejkdbhfnifpcoo)
-- **GitHub。** 下载并完整解压 `-github.zip` 发行包。打开 `chrome://extensions`，启用 **开发者模式**，点击 **加载已解压的扩展程序**，然后选择 `extension` 文件夹。请保留解压后项目的存放位置。[下载 GitHub 安装包](https://github.com/pesarakloo/AniVPN-for-chrome/releases)
+- **GitHub。** 下载并完整解压 `_GitHub.zip` 发行包。打开 `chrome://extensions`，启用 **开发者模式**，点击 **加载已解压的扩展程序**，然后选择 `extension` 文件夹。请保留解压后项目的存放位置。[下载 GitHub 安装包](https://github.com/pesarakloo/AniVPN-for-chrome/releases)
 
 ### 2. 安装配套程序
 

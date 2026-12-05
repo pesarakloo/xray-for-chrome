@@ -1,4 +1,4 @@
-# AniVPN-for-chrome
+# AniVPN for Chrome
 
 <img src="extension/assets/icon-128.png" alt="AniVPN" width="56" height="56">
 
@@ -10,7 +10,7 @@
 
 ## Интерфейс
 
-![Разделы «Подключение», «Добавить» и «Управление» в AniVPN-for-chrome 0.7.13](docs/screenshots/anivpn-for-chrome-0.7.13-overview.jpg)
+![Разделы «Подключение», «Добавить» и «Управление» в AniVPN for Chrome 0.7.13](docs/screenshots/anivpn-for-chrome-0.7.13-overview.jpg)
 
 [Снимки экрана для Интернет-магазина Chrome](docs/screenshots/store)
 
@@ -36,7 +36,7 @@
 ### 1. Установите расширение
 
 - **Интернет-магазин Chrome.** Нажмите **Установить**, затем подтвердите установку расширения. [Открыть страницу в магазине](https://chromewebstore.google.com/detail/lifddnekhjaikimaajejkdbhfnifpcoo)
-- **GitHub.** Скачайте и полностью распакуйте архив релиза `-github.zip`. Откройте `chrome://extensions`, включите **Режим разработчика**, нажмите **Загрузить распакованное расширение** и выберите папку `extension`. Сохраните распакованный проект в этом месте. [Скачать пакет с GitHub](https://github.com/pesarakloo/AniVPN-for-chrome/releases)
+- **GitHub.** Скачайте и полностью распакуйте архив релиза `_GitHub.zip`. Откройте `chrome://extensions`, включите **Режим разработчика**, нажмите **Загрузить распакованное расширение** и выберите папку `extension`. Сохраните распакованный проект в этом месте. [Скачать пакет с GitHub](https://github.com/pesarakloo/AniVPN-for-chrome/releases)
 
 ### 2. Установите приложение-компаньон
 
