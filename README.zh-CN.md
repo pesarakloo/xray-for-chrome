@@ -1,6 +1,6 @@
 # AniVPN-for-chrome
 
-<img src="extension/assets/icon-128.png" alt="AniVPN" width="72" height="72">
+<img src="extension/assets/icon-128.png" alt="AniVPN" width="56" height="56">
 
 在 Windows 或 macOS 上，通过您自己的 Xray 配置和订阅为 Google Chrome 建立连接。
 
@@ -11,8 +11,6 @@
 ## 界面预览
 
 ![AniVPN-for-chrome 0.7.13 的连接、添加和管理页面](docs/screenshots/anivpn-for-chrome-0.7.13-overview.jpg)
-
-[Chrome 应用商店截图](docs/screenshots/store)
 
 ## 功能
 
@@ -177,7 +175,7 @@ Hysteria2 链接可以包含 SNI、ALPN、ECH、备用证书验证名称、十�
 
 提交问题时，请说明扩展和核心版本、操作系统、协议与错误信息。发布前请删除密码、UUID、订阅令牌和其他配置中的隐私信息。
 
-[GitHub 问题反馈](https://github.com/pesarakloo/AniVPN-for-chrome/issues) · [Anisoft](https://anisoft.ir) · [Telegram](https://t.me/xray_chrome) · [XTLS/Xray-core](https://github.com/XTLS/Xray-core)
+[GitHub 问题反馈](https://github.com/pesarakloo/AniVPN-for-chrome/issues) · [Anisoft](https://anisoft.ir) · [Telegram](https://t.me/anivpn) · [XTLS/Xray-core](https://github.com/XTLS/Xray-core)
 
 ## 开发
 
