@@ -2,7 +2,7 @@
 
 [فارسی](PRIVACY.fa.md)
 
-Version 0.7.13 · Updated: 2026-12-06
+Version 0.7.14 · Updated: 2026-12-06
 
 ## Purpose and scope
 

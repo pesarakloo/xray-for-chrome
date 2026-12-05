@@ -1,4 +1,4 @@
-# AniVPN-for-chrome 0.7.13
+# AniVPN-for-chrome 0.7.14
 
 [فارسی](START-HERE.fa.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
@@ -11,4 +11,4 @@ The GitHub release includes the extension, Windows and macOS companion installer
 
 For a new installation, open **Setup** in the extension and follow the instructions for your platform. The companion program runs the Xray core locally. Bring a valid profile or subscription from your provider.
 
-[Installation guide](README.md#installation) · [Release notes](docs/releases/0.7.13.md) · [AniVPN website](https://anivpn.net/)
+[Installation guide](README.md#installation) · [Release notes](docs/releases/0.7.14.md) · [AniVPN website](https://anivpn.net/)

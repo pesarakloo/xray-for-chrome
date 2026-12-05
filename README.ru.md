@@ -4,7 +4,7 @@
 
 Подключайтесь через свои профили и подписки Xray в Google Chrome на Windows и macOS.
 
-**Версия 0.7.13** · **Chrome 116 или новее**
+**Версия 0.7.14** · **Chrome 116 или новее**
 
 🛒 [Интернет-магазин Chrome](https://chromewebstore.google.com/detail/lifddnekhjaikimaajejkdbhfnifpcoo) · 🌐 [Сайт AniVPN](https://anivpn.net/) · 🚀 [Релизы на GitHub](https://github.com/pesarakloo/AniVPN-for-chrome/releases) · 🛠️ [Установка](#установка) · 🌐 [English](README.md) · [فارسی](README.fa.md) · [简体中文](README.zh-CN.md)
 

@@ -4,7 +4,7 @@
 
 Connect Google Chrome through your own Xray profiles and subscriptions on Windows or macOS.
 
-**Version 0.7.13** · **Chrome 116 or later**
+**Version 0.7.14** · **Chrome 116 or later**
 
 🛒 [Chrome Web Store](https://chromewebstore.google.com/detail/lifddnekhjaikimaajejkdbhfnifpcoo) · 🌐 [AniVPN website](https://anivpn.net/) · 🚀 [GitHub Releases](https://github.com/pesarakloo/AniVPN-for-chrome/releases) · 🛠️ [Installation](#installation) · 🌐 [فارسی](README.fa.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 

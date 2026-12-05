@@ -1,3 +1,8 @@
+# 0.7.14 — 2026-12-06
+
+- Fix the Telegram channel link and show `@anivpn` in About.
+- Update the support and privacy links to use the current Telegram channel.
+
 # 0.7.13 — 2026-12-06
 
 - Rename the extension to AniVPN-for-chrome and use the AniVPN logo on the toolbar, popup and privacy page.
