@@ -1,4 +1,4 @@
-# دانلود برنامه مکمل — نسخه بسته 0.7.7
+# دانلود برنامه مکمل — نسخه بسته 0.7.13
 
 [English](README.md)
 
@@ -6,8 +6,8 @@
 
 | سیستم | بسته |
 | --- | --- |
-| Windows 10/11 | [برنامه مکمل ویندوز](xray-companion-windows.zip) |
-| macOS 12+ | [برنامه مکمل مک](xray-companion-macos.zip) |
+| Windows 10/11 | [برنامه مکمل ویندوز](anivpn-for-chrome-companion-windows.zip) |
+| macOS 12+ | [برنامه مکمل مک](anivpn-for-chrome-companion-macos.zip) |
 
 ZIP را کامل استخراج کنید. در افزونه نصب‌شده، آموزش اتصال ← نصب از کروم استور ← سیستم‌عامل را انتخاب و دستور را کپی کنید. آن را از پوشه استخراج‌شده اجرا کنید تا شناسه درست ثبت شود. هر ZIP دارای README.txt و README.fa.txt است. هش‌ها در SHA256SUMS.txt هستند.
 

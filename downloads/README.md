@@ -1,4 +1,4 @@
-# Companion downloads — package 0.7.7
+# Companion downloads — package 0.7.13
 
 [فارسی](README.fa.md)
 
@@ -6,8 +6,8 @@ Small Windows and macOS installers linked from the extension's Setup guide. The 
 
 | System | Package |
 | --- | --- |
-| Windows 10/11 | [Windows companion](xray-companion-windows.zip) |
-| macOS 12+ | [macOS companion](xray-companion-macos.zip) |
+| Windows 10/11 | [Windows companion](anivpn-for-chrome-companion-windows.zip) |
+| macOS 12+ | [macOS companion](anivpn-for-chrome-companion-macos.zip) |
 
 Extract the whole ZIP. In the installed extension, choose Setup guide → Chrome Web Store → your system and copy its command. Run it from the extracted folder. This registers the correct extension ID. Each ZIP contains README.txt and README.fa.txt. Checksums are in SHA256SUMS.txt.
 

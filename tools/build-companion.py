@@ -3,7 +3,7 @@
 
 The ZIPs are written to downloads/ and committed to the repository. The file
 names are fixed (no version) so that the extension can link to
-https://github.com/pesarakloo/xray-for-chrome/raw/main/downloads/<name>
+https://github.com/pesarakloo/AniVPN-for-chrome/raw/main/downloads/<name>
 and users download only what they need instead of the whole repository.
 Uses the Python standard library only.
 """
@@ -19,7 +19,7 @@ core_version = core_version_file.read_text(encoding='ascii').strip()
 release = root / 'downloads'
 release.mkdir(exist_ok=True)
 
-WINDOWS_README = f"""Xray for Chrome - Windows companion (package v{version})
+WINDOWS_README = f"""AniVPN-for-chrome - Windows companion (package v{version})
 
 1. Open the installed extension > Setup > Chrome Web Store > Windows.
 2. Download and fully extract this ZIP. Open the folder containing install-windows.cmd.
@@ -36,7 +36,7 @@ For the full GitHub project instead of this small ZIP, choose GitHub installatio
 in the guide. Persian instructions: README.fa.txt
 """
 
-MACOS_README = f"""Xray for Chrome - macOS companion (package v{version})
+MACOS_README = f"""AniVPN-for-chrome - macOS companion (package v{version})
 
 1. Open the installed extension > Setup > Chrome Web Store > macOS.
 2. Extract this ZIP. Open the folder containing install.command.
@@ -53,7 +53,7 @@ For the full GitHub project, choose GitHub installation in the guide; its Mac
 scripts are under native-hosts/macos/ instead. Persian instructions: README.fa.txt
 """
 
-WINDOWS_README_FA = f"""برنامه مکمل ویندوز Xray for Chrome — نسخه بسته {version}
+WINDOWS_README_FA = f"""برنامه مکمل ویندوز AniVPN-for-chrome — نسخه بسته {version}
 
 ۱. در افزونه نصب‌شده، آموزش ← فروشگاه وب کروم ← ویندوز را انتخاب کنید.
 ۲. ZIP را کامل استخراج کنید و پوشه دارای install-windows.cmd را باز کنید.
@@ -69,7 +69,7 @@ WINDOWS_README_FA = f"""برنامه مکمل ویندوز Xray for Chrome — �
 نسخه انگلیسی: README.txt
 """
 
-MACOS_README_FA = f"""برنامه مکمل مک Xray for Chrome — نسخه بسته {version}
+MACOS_README_FA = f"""برنامه مکمل مک AniVPN-for-chrome — نسخه بسته {version}
 
 ۱. در افزونه نصب‌شده، آموزش ← فروشگاه وب کروم ← مک را انتخاب کنید.
 ۲. ZIP را استخراج و پوشه دارای install.command را باز کنید.
@@ -135,9 +135,14 @@ def build(name, files):
 
 
 lines = []
-for name, files in [('xray-companion-windows.zip', windows_files), ('xray-companion-macos.zip', macos_files)]:
+for platform, files in [('windows', windows_files), ('macos', macos_files)]:
+    name = f'anivpn-for-chrome-companion-{platform}.zip'
     target = build(name, files)
-    digest = hashlib.sha256(target.read_bytes()).hexdigest()
-    lines.append(f'{digest}  {target.name}')
+    data = target.read_bytes()
+    digest = hashlib.sha256(data).hexdigest()
+    # Older extension versions embed these download paths in their setup guide.
+    legacy = release / f'xray-companion-{platform}.zip'
+    legacy.write_bytes(data)
+    lines.extend([f'{digest}  {target.name}', f'{digest}  {legacy.name}'])
     print(f'{target.name}: {target.stat().st_size} bytes; SHA-256 {digest}')
 (release / 'SHA256SUMS.txt').write_text('\n'.join(lines) + '\n', encoding='ascii')

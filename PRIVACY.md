@@ -1,12 +1,12 @@
-# Privacy policy — Xray for Chrome
+# Privacy policy — AniVPN-for-chrome
 
 [فارسی](PRIVACY.fa.md)
 
-Version 0.7.10 · Updated: 2026-11-30
+Version 0.7.13 · Updated: 2026-12-06
 
 ## Purpose and scope
 
-Xray for Chrome, by Anisoft, manages profiles and subscriptions and configures a proxy for the regular Chrome profile on Windows and macOS. A separate companion app runs locally. This project does not supply a VPN service, servers or subscriptions.
+AniVPN-for-chrome, by Anisoft, manages profiles and subscriptions and configures a proxy for the regular Chrome profile on Windows and macOS. A separate companion app runs locally. This project does not supply a VPN service, servers or subscriptions.
 
 ## Local data
 
@@ -36,4 +36,4 @@ Records stay locally until deleted or the extension is removed. Manage lets you 
 
 ## Contact and changes
 
-Website: https://anisoft.ir — Repository and support: https://github.com/pesarakloo/xray-for-chrome/issues — Channel: https://t.me/xray_chrome. Changes to data handling must be accompanied by an updated policy and release information.
+Website: https://anivpn.net/ — Repository and support: https://github.com/pesarakloo/AniVPN-for-chrome/issues — Channel: https://t.me/xray_chrome. Changes to data handling must be accompanied by an updated policy and release information.

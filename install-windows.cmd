@@ -5,7 +5,7 @@ set "XRAY_SETUP_POWERSHELL=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershe
 set "XRAY_SETUP_EXIT=1"
 if not exist "%XRAY_SETUP_SCRIPT%" goto missing
 if not exist "%XRAY_SETUP_POWERSHELL%" goto no_powershell
-echo Xray for Chrome - install companion for the current user
+echo AniVPN-for-chrome - install companion for the current user
 echo This launcher unblocks only the included install.ps1 script.
 echo It does not change your saved PowerShell execution policy.
 "%XRAY_SETUP_POWERSHELL%" -NoLogo -NoProfile -ExecutionPolicy RemoteSigned -Command "$ErrorActionPreference='Stop'; try { $p=Get-ExecutionPolicy; if ($p -eq 'AllSigned' -or $p -eq 'Restricted') { throw 'Device policy requires administrator assistance or a trusted signed installer.' }; Unblock-File -LiteralPath $env:XRAY_SETUP_SCRIPT } catch { Write-Host $_.Exception.Message -ForegroundColor Red; exit 1 }"

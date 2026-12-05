@@ -1,14 +1,18 @@
-# Xray for Chrome
+# AniVPN-for-chrome
+
+<img src="extension/assets/icon-128.png" alt="AniVPN" width="72" height="72">
 
 اتصال مرورگر کروم را در ویندوز یا مک از طریق کانفیگ یا اشتراک Xray خودتان مدیریت کنید.
 
-**نسخهٔ 0.7.12** · **کروم ۱۱۶ یا جدیدتر**
+**نسخهٔ 0.7.13** · **کروم ۱۱۶ یا جدیدتر**
 
-🛒 [فروشگاه وب کروم](https://chromewebstore.google.com/detail/lifddnekhjaikimaajejkdbhfnifpcoo) · 🚀 [دریافت نسخه‌ها از گیت‌هاب](https://github.com/pesarakloo/xray-for-chrome/releases) · 🛠️ [راهنمای نصب](#نصب) · 🌐 [English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+🛒 [فروشگاه وب کروم](https://chromewebstore.google.com/detail/lifddnekhjaikimaajejkdbhfnifpcoo) · 🌐 [وب‌سایت AniVPN](https://anivpn.net/) · 🚀 [دریافت نسخه‌ها از گیت‌هاب](https://github.com/pesarakloo/AniVPN-for-chrome/releases) · 🛠️ [راهنمای نصب](#نصب) · 🌐 [English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
 ## نمای کلی رابط افزونه
 
-![صفحه‌های اتصال، افزودن و مدیریت در Xray for Chrome نسخهٔ 0.7.11](docs/screenshots/xray-for-chrome-0.7.11-overview.png)
+![صفحه‌های اتصال، افزودن و مدیریت در AniVPN-for-chrome نسخهٔ 0.7.13](docs/screenshots/anivpn-for-chrome-0.7.13-overview.jpg)
+
+[اسکرین‌شات‌های فروشگاه وب کروم](docs/screenshots/store)
 
 ## امکانات
 
@@ -32,12 +36,12 @@
 ### ۱. نصب افزونه
 
 - **فروشگاه وب کروم.** دکمهٔ **Add to Chrome** و سپس **Add extension** را بزنید. [صفحهٔ افزونه در فروشگاه](https://chromewebstore.google.com/detail/lifddnekhjaikimaajejkdbhfnifpcoo)
-- **گیت‌هاب.** بستهٔ کامل با پسوند `-github.zip` را دریافت و استخراج کنید. در `chrome://extensions` حالت **Developer mode** را روشن کنید، **Load unpacked** را بزنید و پوشهٔ `extension` را انتخاب کنید. پوشهٔ استخراج‌شده را در همین مسیر نگه دارید. [دانلود بستهٔ گیت‌هاب](https://github.com/pesarakloo/xray-for-chrome/releases)
+- **گیت‌هاب.** بستهٔ کامل با پسوند `-github.zip` را دریافت و استخراج کنید. در `chrome://extensions` حالت **Developer mode** را روشن کنید، **Load unpacked** را بزنید و پوشهٔ `extension` را انتخاب کنید. پوشهٔ استخراج‌شده را در همین مسیر نگه دارید. [دانلود بستهٔ گیت‌هاب](https://github.com/pesarakloo/AniVPN-for-chrome/releases)
 
 ### ۲. نصب برنامهٔ مکمل
 
 1. افزونهٔ نصب‌شده را باز کنید. در تب **آموزش**، روش **نصب از کروم استور** یا **نصب از گیت‌هاب** و سپس سیستم‌عامل را انتخاب کنید.
-2. برای نصب از فروشگاه، ZIP برنامهٔ مکمل را استخراج کنید و پوشه‌ای را باز کنید که `install-windows.cmd` یا `install.command` در آن قرار دارد. برای نصب از گیت‌هاب، پوشهٔ اصلی پروژهٔ استخراج‌شده را باز کنید. [برنامهٔ مکمل ویندوز](downloads/xray-companion-windows.zip) · [برنامهٔ مکمل مک](downloads/xray-companion-macos.zip)
+2. برای نصب از فروشگاه، ZIP برنامهٔ مکمل را استخراج کنید و پوشه‌ای را باز کنید که `install-windows.cmd` یا `install.command` در آن قرار دارد. برای نصب از گیت‌هاب، پوشهٔ اصلی پروژهٔ استخراج‌شده را باز کنید. [برنامهٔ مکمل ویندوز](downloads/anivpn-for-chrome-companion-windows.zip) · [برنامهٔ مکمل مک](downloads/anivpn-for-chrome-companion-macos.zip)
 3. در همان پوشه، خط فرمان را باز کنید. در ویندوز، در نوار آدرس File Explorer عبارت `powershell` را بنویسید و Enter بزنید. در مک، در Terminal عبارت `cd` و یک فاصله را بنویسید، پوشه را داخل پنجره بکشید و Enter بزنید.
 4. دستور نصب را از تب **آموزش** همین افزونه کپی کنید و اجرا کنید. شناسهٔ افزونهٔ نصب‌شده در دستور قرار دارد.
 5. پس از پیام موفقیت، کروم را کامل ببندید و دوباره باز کنید. در مک، از **⌘Q** استفاده کنید. سپس **نسخهٔ ایکس‌ری** را در تب **اتصال** بررسی کنید.
@@ -173,7 +177,7 @@
 
 برای گزارش مشکل، نسخهٔ افزونه و هسته، سیستم‌عامل، پروتکل و متن خطا را بنویسید. رمز، UUID، توکن اشتراک و سایر اطلاعات خصوصی کانفیگ را پیش از ارسال حذف کنید.
 
-[ثبت مشکل در گیت‌هاب](https://github.com/pesarakloo/xray-for-chrome/issues) · [آنی‌سافت](https://anisoft.ir) · [کانال تلگرام](https://t.me/xray_chrome) · [XTLS/Xray-core](https://github.com/XTLS/Xray-core)
+[ثبت مشکل در گیت‌هاب](https://github.com/pesarakloo/AniVPN-for-chrome/issues) · [آنی‌سافت](https://anisoft.ir) · [کانال تلگرام](https://t.me/xray_chrome) · [XTLS/Xray-core](https://github.com/XTLS/Xray-core)
 
 ## توسعه
 

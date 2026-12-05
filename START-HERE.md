@@ -1,15 +1,14 @@
-# Xray for Chrome 0.7.6
+# AniVPN-for-chrome 0.7.13
 
-[فارسی](START-HERE.fa.md)
+[فارسی](START-HERE.fa.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
-The GitHub package (`xray-for-chrome-v0.7.6-github.zip`) includes the extension, Windows and Mac companions, tests and English/Persian documentation. The Chrome Web Store package (`xray-for-chrome-v0.7.6-chrome-web-store.zip`) is supplied separately and contains only the extension.
+The GitHub release includes the extension, Windows and macOS companion installers, and the documentation. The separate Chrome Web Store ZIP is for updating the published store item.
 
-## Upgrade from 0.7.5
+## Update an existing installation
 
-Disconnect first. For a manual installation, replace files in the same project location and click Reload in chrome://extensions. Keep the extension installed so the same ID retains profiles, subscriptions and language.
+- **Chrome Web Store** Chrome updates the extension on the same listing once the new version is published.
+- **Unpacked installation** Disconnect, replace the files in the existing project folder, and select **Reload** in `chrome://extensions`. Keep the extension installed to retain profiles, subscriptions and settings.
 
-Run the updated companion installer from the Setup guide to get Xray 26.11.9 for Hysteria2. Refresh existing subscriptions once to record shared profiles.
+For a new installation, open **Setup** in the extension and follow the instructions for your platform. The companion program runs the Xray core locally. Bring a valid profile or subscription from your provider.
 
-For packaging and publishing, see the [release instructions](README.md#chrome-web-store-publishing).
-
-See README.md for setup and VALIDATION.md for completed checks and remaining platform verification.
+[Installation guide](README.md#installation) · [Release notes](docs/releases/0.7.13.md) · [AniVPN website](https://anivpn.net/)

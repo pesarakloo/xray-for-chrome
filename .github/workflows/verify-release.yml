@@ -1,4 +1,4 @@
-name: Verify and package Xray for Chrome
+name: Verify and package AniVPN-for-chrome
 
 on:
   push:
@@ -35,17 +35,17 @@ jobs:
             echo "Tag $GITHUB_REF_NAME does not match version $version" >&2
             exit 1
           fi
-          output="$RUNNER_TEMP/xray-release"
+          output="$RUNNER_TEMP/anivpn-release"
           mkdir -p "$output"
           npm run release -- \
-            --output "$output/xray-for-chrome-v$version-chrome-web-store.zip" \
-            --github-output "$output/xray-for-chrome-v$version-github.zip"
+            --output "$output/anivpn-for-chrome-v$version-chrome-web-store.zip" \
+            --github-output "$output/anivpn-for-chrome-v$version-github.zip"
           (cd "$output" && sha256sum ./*.zip > SHA256SUMS.txt)
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "path=$output" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
-          name: xray-release-packages
+          name: anivpn-release-packages
           path: ${{ steps.build.outputs.path }}
           if-no-files-found: error
 
@@ -87,7 +87,7 @@ jobs:
          startsWith(github.event.head_commit.message, 'Refresh release '))))
     needs: [package, popup, macos, windows]
     concurrency:
-      group: xray-release
+      group: anivpn-release
       cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
@@ -96,7 +96,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: xray-release-packages
+          name: anivpn-release-packages
           path: release-packages
       - name: Publish the packages on the matching GitHub tag
         env:

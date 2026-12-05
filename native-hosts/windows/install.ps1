@@ -137,7 +137,7 @@ function Download-OfficialXray {
     }
 }
 
-Write-Host "Installing Xray for Chrome for the current user" -ForegroundColor Cyan
+Write-Host "Installing AniVPN-for-chrome for the current user" -ForegroundColor Cyan
 if (-not (Test-Path -LiteralPath $HostSource -PathType Leaf)) {
     throw "XrayChromeHost.cs is missing. Extract the complete package and keep it beside install.ps1."
 }
@@ -184,7 +184,7 @@ if ($XrayExe) {
 Write-Host "[3/3] Registering the companion app with Chrome..." -ForegroundColor Cyan
 $Manifest = [ordered]@{
     name = $HostName
-    description = "Native host for Xray for Chrome"
+    description = "Native host for AniVPN-for-chrome"
     path = $HostExe
     type = "stdio"
     allowed_origins = @(@("chrome-extension://$UnpackedExtensionId/", "chrome-extension://$ExtensionId/") | Select-Object -Unique)

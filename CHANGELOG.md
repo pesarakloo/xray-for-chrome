@@ -1,3 +1,9 @@
+# 0.7.13 — 2026-12-06
+
+- Rename the extension to AniVPN-for-chrome and use the AniVPN logo on the toolbar, popup and privacy page.
+- Update the four languages, the project website, GitHub links, installer downloads and screenshots.
+- Keep the existing extension IDs and native host registration for upgrades.
+
 # 0.7.12 — 2026-12-02
 
 - Add Russian and Simplified Chinese for the extension, setup guide, error messages, and privacy page.

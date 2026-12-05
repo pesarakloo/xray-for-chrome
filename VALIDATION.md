@@ -25,7 +25,7 @@ Date: 2026-10-03. Base: the supplied published 0.7.4 `xray-for-chrome-main.zip`.
 - Rebuilt both companion ZIPs and the extension-only store ZIP. ZIP integrity, source correspondence, checksum files, Mac executable permissions, bilingual companion READMEs and the store manifest were checked. The store ZIP has its manifest at the root and omits the development key. The source key, existing permissions and CSP are preserved.
 - Final navigation revision: split tunneling has its own top-menu tab and is absent from Connect. The 9 language/structure tests and `npm run check` were rerun successfully. Preview checks covered tab switching, saving and restoring the domain list, and all six labels in English/Persian at 360px without horizontal overflow.
 - Delivery is two independent ZIPs: `xray-for-chrome-v0.7.5-chrome-web-store.zip` and `xray-for-chrome-v0.7.5-github.zip`. The GitHub ZIP contains neither a store ZIP nor a `release/` folder. Both manifests and package metadata remain 0.7.5.
-- Screenshot: [six-tab navigation and dedicated routing page](docs/screenshots/v075-tabs-review.jpg). The earlier `v075-review.jpg` predates the navigation revision; other earlier screenshots and design notes are historical 0.7.4 records.
+- Screenshot: [six-tab navigation and dedicated routing page](docs/screenshots/archive/anivpn-for-chrome-0.7.5-tabs-review.jpg). The earlier `anivpn-for-chrome-0.7.5-review.jpg` predates the navigation revision; other earlier screenshots and design notes are historical 0.7.4 records.
 
 ## Limits and release status
 

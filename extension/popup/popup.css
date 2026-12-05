@@ -442,9 +442,11 @@ html[dir='rtl'] .paste-button { direction: rtl; }
   border-radius: 12px;
   background: linear-gradient(135deg, #1b3156d9, #111e36b8);
 }
-.about-hero img { border-radius: 14px; box-shadow: 0 0 17px #338bff45; }
+.about-hero img { flex: 0 0 auto; border-radius: 14px; box-shadow: 0 0 17px #338bff45; }
 .about-hero h2 { font-size: 20px; }
-.about-hero p { display: flex; align-items: center; gap: 5px; margin-top: 3px; color: #b5c7e5; font-size: 11.5px; }
+.about-hero p { margin-top: 3px; color: #b5c7e5; font-size: 11.5px; }
+.about-hero .about-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.about-meta a:hover, .about-meta a:focus-visible { text-decoration: underline; }
 .about-divider { width: 3px; height: 3px; border-radius: 50%; background: #7a9bc5; }
 .about-links { display: grid; gap: 6px; margin-top: 10px; }
 .about-link { display: flex; align-items: center; gap: 9px; min-height: 50px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 9px; background: #142037d9; }

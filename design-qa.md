@@ -1,4 +1,4 @@
-> Historical UI design record for 0.7.4. For this update, see VALIDATION.md and docs/screenshots/v075-tabs-review.jpg.
+> Historical UI design record for 0.7.4. For this update, see VALIDATION.md and docs/screenshots/archive/anivpn-for-chrome-0.7.5-tabs-review.jpg.
 
 > Compact delivery: the large source/reference PNGs and comparison JPG boards cited below are omitted from this download. Application code, runtime assets, browser screenshots, test logs and this review are retained unchanged.
 
@@ -11,22 +11,22 @@ final result: passed
 ## Source and browser evidence
 
 - Source visual truth: `docs/qa/reference-1.png` (Neon Persian UI Triptych) and `docs/qa/reference-2.png` (Neon UI Dashboard), the supplied 1586 × 992 generated reference boards.
-- Implementation screenshots: `docs/screenshots/ui-overview.jpg` and `docs/screenshots/ui-secondary.jpg`, actual popup HTML rendered in Chrome through the local preview at a 1363 × 936 browser viewport.
+- Implementation screenshots: `docs/screenshots/archive/anivpn-for-chrome-0.7.4-overview.jpg` and `docs/screenshots/archive/anivpn-for-chrome-0.7.4-secondary.jpg`, actual popup HTML rendered in Chrome through the local preview at a 1363 × 936 browser viewport.
 - Gallery iframe size: 520 × 992 CSS pixels, displayed at scale 0.8. Captured panel bounds: 416 × 794 physical pixels. Crops were normalized to 520 × 992; the three source panels were normalized from 1586 × 992 to 1560 × 992. Comparison is proportional, not a pixel-difference measurement.
 - Combined full-view evidence: `docs/qa/comparison-1.jpg` and `docs/qa/comparison-2.jpg`, each containing the source and rendered implementation in the same image.
 - Focused evidence: `docs/qa/comparison-detail.jpg`, comparing navigation, flags, profile names, metadata, ping badges and row actions side by side.
 - States: empty connection in English; add form and populated management in Persian; empty management in Persian; About in English; setup guide in Persian. Sample names mirror the reference. Latency colors and selected state follow application logic.
-- Additional evidence: `docs/screenshots/narrow-fa.jpg` at 360 × 600 CSS px. The ordinary 520 × 600 action-popup layout was also inspected.
+- Additional evidence: `docs/screenshots/archive/anivpn-for-chrome-0.7.4-narrow-fa.jpg` at 360 × 600 CSS px. The ordinary 520 × 600 action-popup layout was also inspected.
 
 ## Findings and comparison history
 
 No actionable P0/P1/P2 findings remain in the reviewed states.
 
-1. **[P2, fixed] Small profile text and latency.** An earlier source/render comparison showed weak hierarchy. Names now use 15px at the main popup width, protocol metadata 11px, and latency badges 11px, with larger flags and controls. Post-fix evidence: `comparison-detail.jpg` and `ui-overview.jpg`.
+1. **[P2, fixed] Small profile text and latency.** An earlier source/render comparison showed weak hierarchy. Names now use 15px at the main popup width, protocol metadata 11px, and latency badges 11px, with larger flags and controls. Post-fix evidence: `comparison-detail.jpg` and `anivpn-for-chrome-0.7.4-overview.jpg`.
 2. **[P2, fixed] About imagery crossed copy and showed a hard edge.** The horizon was moved below the description; page-edge artwork uses a fade, and link surfaces remain opaque. Post-fix evidence: the middle panel of `comparison-2.jpg`.
 3. **[P2, fixed] Setup illustration on the wrong side.** The laptop is now on the right, retaining RTL text direction. Post-fix evidence: the right panel of `comparison-2.jpg`.
 4. **[P2, fixed] Empty-state action below the comparison viewport.** Redundant empty-section subtitles were removed and illustration height/spacing adjusted. Both calls to action are visible at 992px. Post-fix evidence: the left panel of `comparison-2.jpg`.
-5. **[P2, fixed] Tall mockup proportions needed a real-popup adaptation.** The 600px layout uses compact decoration, an accessible sticky header and one page scrollbar. At 360px, ping values sit below names. DOM checks found equal client and scroll widths: 348px narrow, 508px long-name fixture. Post-fix evidence: `narrow-fa.jpg` and browser checks.
+5. **[P2, fixed] Tall mockup proportions needed a real-popup adaptation.** The 600px layout uses compact decoration, an accessible sticky header and one page scrollbar. At 360px, ping values sit below names. DOM checks found equal client and scroll widths: 348px narrow, 508px long-name fixture. Post-fix evidence: `anivpn-for-chrome-0.7.4-narrow-fa.jpg` and browser checks.
 
 ## Required fidelity surfaces
 

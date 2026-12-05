@@ -1,14 +1,18 @@
-# Xray for Chrome
+# AniVPN-for-chrome
+
+<img src="extension/assets/icon-128.png" alt="AniVPN" width="72" height="72">
 
 在 Windows 或 macOS 上，通过您自己的 Xray 配置和订阅为 Google Chrome 建立连接。
 
-**版本 0.7.12** · **Chrome 116 或更高版本**
+**版本 0.7.13** · **Chrome 116 或更高版本**
 
-🛒 [Chrome 应用商店](https://chromewebstore.google.com/detail/lifddnekhjaikimaajejkdbhfnifpcoo) · 🚀 [GitHub 发行版](https://github.com/pesarakloo/xray-for-chrome/releases) · 🛠️ [安装](#安装) · 🌐 [English](README.md) · [فارسی](README.fa.md) · [Русский](README.ru.md)
+🛒 [Chrome 应用商店](https://chromewebstore.google.com/detail/lifddnekhjaikimaajejkdbhfnifpcoo) · 🌐 [AniVPN 官网](https://anivpn.net/) · 🚀 [GitHub 发行版](https://github.com/pesarakloo/AniVPN-for-chrome/releases) · 🛠️ [安装](#安装) · 🌐 [English](README.md) · [فارسی](README.fa.md) · [Русский](README.ru.md)
 
 ## 界面预览
 
-![Xray for Chrome 0.7.11 的连接、添加和管理页面](docs/screenshots/xray-for-chrome-0.7.11-overview.png)
+![AniVPN-for-chrome 0.7.13 的连接、添加和管理页面](docs/screenshots/anivpn-for-chrome-0.7.13-overview.jpg)
+
+[Chrome 应用商店截图](docs/screenshots/store)
 
 ## 功能
 
@@ -32,12 +36,12 @@
 ### 1. 安装扩展
 
 - **Chrome 应用商店。** 点击 **添加至 Chrome**，再点击 **添加扩展程序**。[打开商店页面](https://chromewebstore.google.com/detail/lifddnekhjaikimaajejkdbhfnifpcoo)
-- **GitHub。** 下载并完整解压 `-github.zip` 发行包。打开 `chrome://extensions`，启用 **开发者模式**，点击 **加载已解压的扩展程序**，然后选择 `extension` 文件夹。请保留解压后项目的存放位置。[下载 GitHub 安装包](https://github.com/pesarakloo/xray-for-chrome/releases)
+- **GitHub。** 下载并完整解压 `-github.zip` 发行包。打开 `chrome://extensions`，启用 **开发者模式**，点击 **加载已解压的扩展程序**，然后选择 `extension` 文件夹。请保留解压后项目的存放位置。[下载 GitHub 安装包](https://github.com/pesarakloo/AniVPN-for-chrome/releases)
 
 ### 2. 安装配套程序
 
 1. 打开已安装的扩展，进入 **设置**。选择 **Chrome 应用商店** 或 **从 GitHub 安装**，然后选择您的操作系统。
-2. 商店版请解压对应平台的配套程序 ZIP，打开包含 `install-windows.cmd` 或 `install.command` 的文件夹。GitHub 版请使用解压后的项目根文件夹。[Windows 配套程序](downloads/xray-companion-windows.zip) · [macOS 配套程序](downloads/xray-companion-macos.zip)
+2. 商店版请解压对应平台的配套程序 ZIP，打开包含 `install-windows.cmd` 或 `install.command` 的文件夹。GitHub 版请使用解压后的项目根文件夹。[Windows 配套程序](downloads/anivpn-for-chrome-companion-windows.zip) · [macOS 配套程序](downloads/anivpn-for-chrome-companion-macos.zip)
 3. 在此文件夹中打开命令行。Windows 上，在文件夹地址栏输入 `powershell` 并按 Enter。macOS 上，在终端输入 `cd` 和一个空格，将文件夹拖入终端，然后按 Enter。
 4. 从 **设置** 复制安装命令并在安装文件夹中运行。该命令包含已安装扩展的 ID。
 5. 安装成功后，彻底退出并重新打开 Chrome。在 macOS 上使用 **⌘Q**。在 **连接** 中查看 **Xray 版本**。
@@ -173,7 +177,7 @@ Hysteria2 链接可以包含 SNI、ALPN、ECH、备用证书验证名称、十�
 
 提交问题时，请说明扩展和核心版本、操作系统、协议与错误信息。发布前请删除密码、UUID、订阅令牌和其他配置中的隐私信息。
 
-[GitHub 问题反馈](https://github.com/pesarakloo/xray-for-chrome/issues) · [Anisoft](https://anisoft.ir) · [Telegram](https://t.me/xray_chrome) · [XTLS/Xray-core](https://github.com/XTLS/Xray-core)
+[GitHub 问题反馈](https://github.com/pesarakloo/AniVPN-for-chrome/issues) · [Anisoft](https://anisoft.ir) · [Telegram](https://t.me/xray_chrome) · [XTLS/Xray-core](https://github.com/XTLS/Xray-core)
 
 ## 开发
 

@@ -1,14 +1,18 @@
-# Xray for Chrome
+# AniVPN-for-chrome
+
+<img src="extension/assets/icon-128.png" alt="AniVPN" width="72" height="72">
 
 Connect Google Chrome through your own Xray profiles and subscriptions on Windows or macOS.
 
-**Version 0.7.12** · **Chrome 116 or later**
+**Version 0.7.13** · **Chrome 116 or later**
 
-🛒 [Chrome Web Store](https://chromewebstore.google.com/detail/lifddnekhjaikimaajejkdbhfnifpcoo) · 🚀 [GitHub Releases](https://github.com/pesarakloo/xray-for-chrome/releases) · 🛠️ [Installation](#installation) · 🌐 [فارسی](README.fa.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+🛒 [Chrome Web Store](https://chromewebstore.google.com/detail/lifddnekhjaikimaajejkdbhfnifpcoo) · 🌐 [AniVPN website](https://anivpn.net/) · 🚀 [GitHub Releases](https://github.com/pesarakloo/AniVPN-for-chrome/releases) · 🛠️ [Installation](#installation) · 🌐 [فارسی](README.fa.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
 ## Interface preview
 
-![Connect, Add, and Manage screens in Xray for Chrome 0.7.11](docs/screenshots/xray-for-chrome-0.7.11-overview.png)
+![Connect, Add, and Manage screens in AniVPN-for-chrome 0.7.13](docs/screenshots/anivpn-for-chrome-0.7.13-overview.jpg)
+
+[Chrome Web Store screenshots](docs/screenshots/store)
 
 ## Features
 
@@ -32,12 +36,12 @@ You need the Chrome extension, the companion app for your operating system, and 
 ### 1. Install the extension
 
 - **Chrome Web Store.** Select **Add to Chrome**, then **Add extension**. [Open the store listing](https://chromewebstore.google.com/detail/lifddnekhjaikimaajejkdbhfnifpcoo)
-- **GitHub.** Download and extract the full `-github.zip` release package. Open `chrome://extensions`, enable **Developer mode**, select **Load unpacked**, and choose the `extension` folder. Keep the extracted project at that path. [Download the GitHub package](https://github.com/pesarakloo/xray-for-chrome/releases)
+- **GitHub.** Download and extract the full `-github.zip` release package. Open `chrome://extensions`, enable **Developer mode**, select **Load unpacked**, and choose the `extension` folder. Keep the extracted project at that path. [Download the GitHub package](https://github.com/pesarakloo/AniVPN-for-chrome/releases)
 
 ### 2. Install the companion app
 
 1. Open the installed extension and go to **Setup**. Choose **Chrome Web Store** or **GitHub installation**, then select your operating system.
-2. For a Store install, extract the platform's companion ZIP and open the folder containing `install-windows.cmd` or `install.command`. For a GitHub install, use the extracted project root. [Windows companion](downloads/xray-companion-windows.zip) · [macOS companion](downloads/xray-companion-macos.zip)
+2. For a Store install, extract the platform's companion ZIP and open the folder containing `install-windows.cmd` or `install.command`. For a GitHub install, use the extracted project root. [Windows companion](downloads/anivpn-for-chrome-companion-windows.zip) · [macOS companion](downloads/anivpn-for-chrome-companion-macos.zip)
 3. Open a shell in that folder. On Windows, type `powershell` in File Explorer's address bar and press Enter. On macOS, type `cd` followed by a space in Terminal, drag the folder into Terminal, and press Enter.
 4. Copy the install command from **Setup** and run it in that shell. The command includes the ID of the installed extension.
 5. After installation succeeds, quit Chrome completely and reopen it. On macOS, use **⌘Q**. Check **Xray Version** in **Connect**.
@@ -173,7 +177,7 @@ Use the Windows launcher to run the bundled uninstall script. After uninstalling
 
 Include the extension and core versions, operating system, protocol, and error text in an issue. Remove passwords, UUIDs, subscription tokens, and other private profile details before posting.
 
-[GitHub Issues](https://github.com/pesarakloo/xray-for-chrome/issues) · [Anisoft](https://anisoft.ir) · [Telegram](https://t.me/xray_chrome) · [XTLS/Xray-core](https://github.com/XTLS/Xray-core)
+[GitHub Issues](https://github.com/pesarakloo/AniVPN-for-chrome/issues) · [Anisoft](https://anisoft.ir) · [Telegram](https://t.me/xray_chrome) · [XTLS/Xray-core](https://github.com/XTLS/Xray-core)
 
 ## Development
 
