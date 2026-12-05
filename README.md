@@ -1,6 +1,6 @@
 # AniVPN-for-chrome
 
-<img src="extension/assets/icon-128.png" alt="AniVPN" width="72" height="72">
+<img src="extension/assets/icon-128.png" alt="AniVPN" width="56" height="56">
 
 Connect Google Chrome through your own Xray profiles and subscriptions on Windows or macOS.
 
@@ -11,8 +11,6 @@ Connect Google Chrome through your own Xray profiles and subscriptions on Window
 ## Interface preview
 
 ![Connect, Add, and Manage screens in AniVPN-for-chrome 0.7.13](docs/screenshots/anivpn-for-chrome-0.7.13-overview.jpg)
-
-[Chrome Web Store screenshots](docs/screenshots/store)
 
 ## Features
 
@@ -177,7 +175,7 @@ Use the Windows launcher to run the bundled uninstall script. After uninstalling
 
 Include the extension and core versions, operating system, protocol, and error text in an issue. Remove passwords, UUIDs, subscription tokens, and other private profile details before posting.
 
-[GitHub Issues](https://github.com/pesarakloo/AniVPN-for-chrome/issues) · [Anisoft](https://anisoft.ir) · [Telegram](https://t.me/xray_chrome) · [XTLS/Xray-core](https://github.com/XTLS/Xray-core)
+[GitHub Issues](https://github.com/pesarakloo/AniVPN-for-chrome/issues) · [Anisoft](https://anisoft.ir) · [Telegram](https://t.me/anivpn) · [XTLS/Xray-core](https://github.com/XTLS/Xray-core)
 
 ## Development
 
