@@ -1,6 +1,6 @@
 # AniVPN-for-chrome
 
-<img src="extension/assets/icon-128.png" alt="AniVPN" width="72" height="72">
+<img src="extension/assets/icon-128.png" alt="AniVPN" width="56" height="56">
 
 Подключайтесь через свои профили и подписки Xray в Google Chrome на Windows и macOS.
 
@@ -177,7 +177,7 @@
 
 В обращении укажите версии расширения и ядра, операционную систему, протокол и текст ошибки. Перед публикацией удалите пароли, UUID, токены подписок и другие конфиденциальные данные профилей.
 
-[GitHub Issues](https://github.com/pesarakloo/AniVPN-for-chrome/issues) · [Anisoft](https://anisoft.ir) · [Telegram](https://t.me/xray_chrome) · [XTLS/Xray-core](https://github.com/XTLS/Xray-core)
+[GitHub Issues](https://github.com/pesarakloo/AniVPN-for-chrome/issues) · [Anisoft](https://anisoft.ir) · [Telegram](https://t.me/anivpn) · [XTLS/Xray-core](https://github.com/XTLS/Xray-core)
 
 ## Разработка
 
