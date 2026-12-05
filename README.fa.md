@@ -1,6 +1,6 @@
 # AniVPN-for-chrome
 
-<img src="extension/assets/icon-128.png" alt="AniVPN" width="72" height="72">
+<img src="extension/assets/icon-128.png" alt="AniVPN" width="56" height="56">
 
 اتصال مرورگر کروم را در ویندوز یا مک از طریق کانفیگ یا اشتراک Xray خودتان مدیریت کنید.
 
@@ -11,8 +11,6 @@
 ## نمای کلی رابط افزونه
 
 ![صفحه‌های اتصال، افزودن و مدیریت در AniVPN-for-chrome نسخهٔ 0.7.13](docs/screenshots/anivpn-for-chrome-0.7.13-overview.jpg)
-
-[اسکرین‌شات‌های فروشگاه وب کروم](docs/screenshots/store)
 
 ## امکانات
 
@@ -177,7 +175,7 @@
 
 برای گزارش مشکل، نسخهٔ افزونه و هسته، سیستم‌عامل، پروتکل و متن خطا را بنویسید. رمز، UUID، توکن اشتراک و سایر اطلاعات خصوصی کانفیگ را پیش از ارسال حذف کنید.
 
-[ثبت مشکل در گیت‌هاب](https://github.com/pesarakloo/AniVPN-for-chrome/issues) · [آنی‌سافت](https://anisoft.ir) · [کانال تلگرام](https://t.me/xray_chrome) · [XTLS/Xray-core](https://github.com/XTLS/Xray-core)
+[ثبت مشکل در گیت‌هاب](https://github.com/pesarakloo/AniVPN-for-chrome/issues) · [آنی‌سافت](https://anisoft.ir) · [کانال تلگرام](https://t.me/anivpn) · [XTLS/Xray-core](https://github.com/XTLS/Xray-core)
 
 ## توسعه
 
