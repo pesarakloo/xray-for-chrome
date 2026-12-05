@@ -38,4 +38,4 @@ proxy برای اعمال و پاک‌کردن پراکسی Chrome؛ nativeMessa
 
 ## تماس و تغییرات
 
-وب‌سایت: https://anivpn.net/ — مخزن و پشتیبانی: https://github.com/pesarakloo/AniVPN-for-chrome/issues — کانال: https://t.me/xray_chrome. تغییر رفتار داده‌ها در نسخه جدید باید همراه به‌روزرسانی این سیاست و توضیحات انتشار اعلام شود.
+وب‌سایت: https://anivpn.net/ — مخزن و پشتیبانی: https://github.com/pesarakloo/AniVPN-for-chrome/issues — کانال: https://t.me/anivpn. تغییر رفتار داده‌ها در نسخه جدید باید همراه به‌روزرسانی این سیاست و توضیحات انتشار اعلام شود.
