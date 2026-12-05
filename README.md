@@ -10,7 +10,7 @@ Connect Google Chrome through your own Xray profiles and subscriptions on Window
 
 ## Interface preview
 
-![Connect, Add, and Manage screens in AniVPN for Chrome 0.7.13](docs/screenshots/anivpn-for-chrome-0.7.13-overview.jpg)
+![AniVPN for Chrome showing profile management, connection and split tunneling](docs/screenshots/anivpn-overview.png)
 
 ## Features
 

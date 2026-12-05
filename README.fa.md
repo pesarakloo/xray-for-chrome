@@ -10,7 +10,7 @@
 
 ## نمای کلی رابط افزونه
 
-![صفحه‌های اتصال، افزودن و مدیریت در AniVPN for Chrome نسخهٔ 0.7.13](docs/screenshots/anivpn-for-chrome-0.7.13-overview.jpg)
+![نمای مدیریت کانفیگ‌ها، اتصال و تفکیک ترافیک در AniVPN for Chrome](docs/screenshots/anivpn-overview.png)
 
 ## امکانات
 

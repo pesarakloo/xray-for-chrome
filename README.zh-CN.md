@@ -10,7 +10,7 @@
 
 ## 界面预览
 
-![AniVPN for Chrome 0.7.13 的连接、添加和管理页面](docs/screenshots/anivpn-for-chrome-0.7.13-overview.jpg)
+![AniVPN for Chrome 的配置管理、连接和分流界面](docs/screenshots/anivpn-overview.png)
 
 ## 功能
 

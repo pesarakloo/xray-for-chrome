@@ -10,7 +10,7 @@
 
 ## Интерфейс
 
-![Разделы «Подключение», «Добавить» и «Управление» в AniVPN for Chrome 0.7.13](docs/screenshots/anivpn-for-chrome-0.7.13-overview.jpg)
+![Управление профилями, подключение и раздельное туннелирование в AniVPN for Chrome](docs/screenshots/anivpn-overview.png)
 
 [Снимки экрана для Интернет-магазина Chrome](docs/screenshots/store)
 
