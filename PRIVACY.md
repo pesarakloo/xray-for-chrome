@@ -36,4 +36,4 @@ Records stay locally until deleted or the extension is removed. Manage lets you 
 
 ## Contact and changes
 
-Website: https://anivpn.net/ — Repository and support: https://github.com/pesarakloo/AniVPN-for-chrome/issues — Channel: https://t.me/xray_chrome. Changes to data handling must be accompanied by an updated policy and release information.
+Website: https://anivpn.net/ — Repository and support: https://github.com/pesarakloo/AniVPN-for-chrome/issues — Channel: https://t.me/anivpn. Changes to data handling must be accompanied by an updated policy and release information.
